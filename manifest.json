@@ -1,3 +1,4 @@
+
 {
   "name": "Ali Electronics",
   "short_name": "Ali Electronics",
@@ -7,9 +8,10 @@
   "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "IMG-20261227-WA0195.jpg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
