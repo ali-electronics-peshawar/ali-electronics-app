@@ -72,9 +72,9 @@ function renderBill(){let t=totals();$("billItems").innerHTML=cart.map((x,n)=>`<
 let saving=false;
 async function saveBill(){if(saving)return;if(!cart.length)return alert("پہلے سامان شامل کرو");let t=totals(),cid=$("bcustomer").value,c=customers.find(x=>x.id==cid);if(t.remain>0&&!cid)return alert("ادھار کے لیے گاہک چنو");
 saving=true;
-for(let x of cart){let i=items.find(y=>y.id==x.id);await db.collection("items").doc(x.id).update({qty:i.qty-x.qty})}
-await db.collection("bills").add({customerId:cid,items:cart,...t,cash:+$("cash").value||0,easypaisa:+$("easypaisa").value||0,bank:+$("bank").value||0,date:new Date().toISOString()});
-if(cid&&t.remain!=0)await db.collection("customers").doc(cid).update({balance:(c.balance||0)+t.remain});
+for(let x of cart){let i=items.find(y=>y.id==x.id); db.collection("items").doc(x.id).update({qty:i.qty-x.qty})}
+ db.collection("bills").add({customerId:cid,items:cart,...t,cash:+$("cash").value||0,easypaisa:+$("easypaisa").value||0,bank:+$("bank").value||0,date:new Date().toISOString()});
+if(cid&&t.remain!=0) db.collection("customers").doc(cid).update({balance:(c.balance||0)+t.remain});
 lastBill=`Ali Electronics\nخراسان کیمپ، خزانہ شوگر مل، چارسدہ روڈ، پشاور\n0318-9007240 / 0319-7320956\n\n`+cart.map(x=>`${x.name} x ${x.qty} = ${rs(x.price*x.qty)}`).join("\n")+`\nاصل قیمت: ${rs(t.sub)}\nرعایت: ${rs(t.dis)}\nکل: ${rs(t.total)}\nنقد: ${rs($("cash").value)}\nایزی پیسہ: ${rs($("easypaisa").value)}\nبینک: ${rs($("bank").value)}\nباقی: ${rs(t.remain)}`;
 alert("بل محفوظ ہو گیا");cart=[];$("discount").value=$("cash").value=$("easypaisa").value=$("bank").value="";$("bqty").value=1;renderBill();saving=false}
 function sendWhatsApp(){if(!lastBill)return alert("پہلے بل محفوظ کرو");let c=customers.find(x=>x.id==$("bcustomer").value);let phone=c?c.phone.replace(/^0/,"92"):"";window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(lastBill))}
