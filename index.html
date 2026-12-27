@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ur" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ali Electronics</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f766e"><link rel="apple-touch-icon" href="icon.png">
-<style>body{font-family:sans-serif;background:#f1f5f9;margin:0;padding:10px}h2{text-align:center;color:#0f766e}.card{background:#fff;padding:14px;border-radius:14px;margin:10px 0;box-shadow:0 2px 8px #0002}input,select,button{width:100%;padding:12px;margin:5px 0;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;box-sizing:border-box}button{background:#0f766e;color:#fff;border:0;font-weight:bold}.tabs{display:flex;gap:6px}.tabs button{background:#334155}.red{background:#dc2626}.blue{background:#2563eb}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.small{width:auto;padding:8px 12px}.cross{background:none;color:#dc2626;width:auto;padding:2px 10px;margin:0;font-size:24px;font-weight:bold;border:0}img{width:60px;height:60px;object-fit:cover;border-radius:10px}.bal{color:#dc2626;font-weight:bold;font-size:18px}.hide{display:none}.hist{border-top:1px solid #e2e8f0;padding:8px 0}</style></head><body>
+<style>body{font-family:sans-serif;background:#f1f5f9;margin:0;padding:10px}h2{text-align:center;color:#0f766e}.card{background:#fff;padding:14px;border-radius:14px;margin:10px 0;box-shadow:0 2px 8px #0002}input,select,button{width:100%;padding:12px;margin:5px 0;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;box-sizing:border-box}button{background:#0f766e;color:#fff;border:0;font-weight:bold}.tabs{display:flex;gap:6px}.tabs button{background:#334155}.red{background:#dc2626}.blue{background:#2563eb}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.small{width:auto;padding:8px 12px}.cross{background:none;color:#dc2626;width:auto;padding:2px 10px;margin:0;font-size:24px;font-weight:bold;border:0}img{width:60px;height:60px;object-fit:cover;border-radius:10px}.bal{color:#dc2626;font-weight:bold;font-size:18px}.hide{display:none}.hist{border-top:1px solid #e2e8f0;padding:8px 0}#billItems .row{font-size:14px;padding:6px 2px}#billItems b{margin-inline-start:auto}#itemPick{max-height:220px;overflow:auto;border:1px solid #cbd5e1;border-radius:10px;margin:5px 0}.pick{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;font-size:14px;border-bottom:1px solid #e2e8f0;background:#fff}.pick:last-child{border-bottom:0}.pick b{white-space:nowrap}.pick.sel{background:#ccfbf1;font-weight:bold}</style></head><body>
 <h2>Ali Electronics</h2>
 <div id="login" class="card"><h3>لاگ اِن</h3><input id="email" value="admin@alielectronics.com"><input id="pass" type="password" placeholder="پاس ورڈ"><button onclick="login()">لاگ اِن کرو</button><p id="err"></p></div>
 <div id="app" class="hide">
@@ -11,7 +11,7 @@
 
 <div id="stock" class="hide"><div class="card"><h3>نیا سامان</h3><input id="iname" placeholder="سامان کا نام"><input id="iqty" type="number" placeholder="تعداد"><input id="ibuy" type="number" placeholder="خرید قیمت"><input id="isell" type="number" placeholder="فروخت قیمت"><input id="iphoto" type="file" accept="image/*"><button onclick="addItem()">سامان شامل کرو</button></div><div id="items"></div></div>
 
-<div id="bill" class="hide"><div class="card"><h3>نیا بل</h3><select id="bcustomer"></select><select id="bitem"></select><input id="bqty" type="number" value="1" placeholder="تعداد"><button class="blue" onclick="addToBill()">بل میں شامل کرو</button><div id="billItems"></div>
+<div id="bill" class="hide"><div class="card"><h3>نیا بل</h3><select id="bcustomer"></select><input id="bsearch" placeholder="سامان تلاش کرو" oninput="pickClear()"><div id="itemPick"></div><input id="bitem" type="hidden"><input id="bqty" type="number" value="1" placeholder="تعداد"><button class="blue" onclick="addToBill()">بل میں شامل کرو</button><div id="billItems"></div>
 <input id="discount" type="number" placeholder="رعایت"><input id="cash" type="number" placeholder="نقد"><input id="easypaisa" type="number" placeholder="ایزی پیسہ"><input id="bank" type="number" placeholder="بینک">
 <div id="billTotal"></div><button onclick="saveBill()">بل محفوظ کرو</button><button class="blue" onclick="sendWhatsApp()">WhatsApp پر بھیجو</button><button class="red" onclick="newBill()">نیا بل</button></div></div>
 <button class="red" onclick="auth.signOut()">لاگ آؤٹ</button></div>
@@ -21,16 +21,15 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyA_FSAWkMaSTtpvZSdWWe_f-RYL0WYknyQ",authDomain:"ali-electronics-4e4ad.firebaseapp.com",projectId:"ali-electronics-4e4ad",storageBucket:"ali-electronics-4e4ad.firebasestorage.app",messagingSenderId:"1057796918487",appId:"1:1057796918487:web:df461ffa0807d2643cf492"});
-const
-  auth=firebase.auth(),db=firebase.firestore();let customers=[],items=[],cart=[],lastBill="";
-db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e))
-  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+const auth=firebase.auth(),db=firebase.firestore();let customers=[],items=[],cart=[],lastBill="";
+db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e));
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 const $=id=>document.getElementById(id),rs=n=>"Rs "+Number(n||0).toLocaleString();
 function login(){auth.signInWithEmailAndPassword($("email").value,$("pass").value).catch(e=>$("err").innerText="پاس ورڈ غلط ہے")}
 auth.onAuthStateChanged(u=>{$("login").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);if(u)load()});
 function show(id){["khata","stock","bill"].forEach(x=>$(x).classList.toggle("hide",x!=id))}
 function load(){db.collection("customers").onSnapshot(s=>{customers=s.docs.map(d=>({id:d.id,...d.data()}));renderCustomers();$("bcustomer").innerHTML='<option value="">نقد گاہک</option>'+customers.map(c=>`<option value="${c.id}">${c.name} - ${c.phone}</option>`).join("")});
-db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderItems();$("bitem").innerHTML=items.map(i=>`<option value="${i.id}">${i.name} - ${rs(i.sell)} - موجود ${i.qty}</option>`).join("")})}
+db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderItems();renderItemPick()})}
 async function addCustomer(){if(!$("cname").value)return alert("نام لکھو");await db.collection("customers").add({name:$("cname").value,phone:$("cphone").value,area:$("carea").value,balance:0});$("cname").value=$("cphone").value=$("carea").value="";alert("گاہک شامل ہو گیا")}
 function renderCustomers(){let q=$("search").value;$("customers").innerHTML=customers.filter(c=>c.name.includes(q)||c.phone.includes(q)).map(c=>`<div class="card"><div class="row"><b>${c.name}</b><span class="bal">${rs(c.balance)}</span></div><div>${c.phone} - ${c.area||""}</div><button class="small" onclick="receive('${c.id}')">پیسے وصول کرو</button> <button class="small blue" onclick="history('${c.id}')">حساب دیکھو</button><br><button class="small blue" onclick="fixBalance('${c.id}')">✏️ بیلنس ٹھیک کرو</button> <button class="cross" onclick="deleteCustomer('${c.id}')">✕</button><div id="h-${c.id}"></div></div>`).join("")}
 async function fixBalance(id){let c=customers.find(x=>x.id==id);let a=prompt(c.name+" کا صحیح بیلنس لکھو",c.balance||0);if(a===null)return;await db.collection("customers").doc(id).update({balance:+a||0});alert("بیلنس ٹھیک ہو گیا")}
@@ -61,21 +60,24 @@ if(c)await db.collection("customers").doc(cid).update({balance:(c.balance||0)+p.
 await db.collection("payments").doc(pid).delete();
 alert("وصولی حذف ہو گئی");setTimeout(()=>history(cid),500)}
 function photoData(file){return new Promise(r=>{if(!file)return r("");let img=new Image();img.onload=()=>{let c=document.createElement("canvas");let s=Math.min(1,400/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};img.src=URL.createObjectURL(file)})}
-async function addItem(){let photo=await photoData($("iphoto").files[0]); db.collection("items").add({name:$("iname").value,qty:+$("iqty").value,buy:+$("ibuy").value,sell:+$("isell").value,photo});alert("سامان شامل ہو گیا")}
+async function addItem(){let photo=await photoData($("iphoto").files[0]);db.collection("items").add({name:$("iname").value,qty:+$("iqty").value,buy:+$("ibuy").value,sell:+$("isell").value,photo});alert("سامان شامل ہو گیا")}
 function renderItems(){$("items").innerHTML=items.map(i=>`<div class="card"><div class="row">${i.photo?`<img src="${i.photo}">`:""}<b>${i.name}</b><span>موجود: ${i.qty}</span></div><div>خرید: ${rs(i.buy)} | فروخت: ${rs(i.sell)}</div></div>`).join("")}
-function addToBill(){let i=items.find(x=>x.id==$("bitem").value);if(!i)return;cart.push({id:i.id,name:i.name,price:i.sell,qty:+$("bqty").value});renderBill()}
+function renderItemPick(){let q=$("bsearch").value;$("itemPick").innerHTML=items.filter(i=>i.name.includes(q)).map(i=>`<div class="pick ${i.id==$("bitem").value?"sel":""}" onclick="pickItem('${i.id}')"><span>${i.name}</span><b>${rs(i.sell)} · موجود ${i.qty}</b></div>`).join("")||'<div class="pick">کوئی سامان نہیں ملا</div>'}
+function pickClear(){$("bitem").value="";renderItemPick()}
+function pickItem(id){let i=items.find(x=>x.id==id);$("bitem").value=id;$("bsearch").value=i.name;renderItemPick()}
+function addToBill(){let i=items.find(x=>x.id==$("bitem").value);if(!i)return alert("پہلے لسٹ سے سامان چنو");cart.push({id:i.id,name:i.name,price:i.sell,qty:+$("bqty").value});renderBill()}
 function removeFromBill(n){cart.splice(n,1);renderBill()}
-function newBill(){cart=[];lastBill="";$("discount").value=$("cash").value=$("easypaisa").value=$("bank").value="";$("bqty").value=1;$("bcustomer").value="";renderBill()}
+function newBill(){cart=[];lastBill="";$("discount").value=$("cash").value=$("easypaisa").value=$("bank").value="";$("bqty").value=1;$("bcustomer").value="";$("bsearch").value="";$("bitem").value="";renderItemPick();renderBill()}
 function totals(){let sub=cart.reduce((s,x)=>s+x.price*x.qty,0),dis=+$("discount").value||0,total=sub-dis,paid=(+$("cash").value||0)+(+$("easypaisa").value||0)+(+$("bank").value||0);return{sub,dis,total,paid,remain:total-paid}}
 function renderBill(){let t=totals();$("billItems").innerHTML=cart.map((x,n)=>`<div class="row"><span>${x.name} x ${x.qty}</span><b>${rs(x.price*x.qty)}</b><button class="cross" onclick="removeFromBill(${n})">✕</button></div>`).join("");$("billTotal").innerHTML=`اصل قیمت: ${rs(t.sub)}<br>رعایت: ${rs(t.dis)}<br><b>کل: ${rs(t.total)}</b><br>ادا: ${rs(t.paid)}<br><span class="bal">باقی: ${rs(t.remain)}</span>`}
 ["discount","cash","easypaisa","bank"].forEach(id=>$(id).oninput=renderBill);
 let saving=false;
 async function saveBill(){if(saving)return;if(!cart.length)return alert("پہلے سامان شامل کرو");let t=totals(),cid=$("bcustomer").value,c=customers.find(x=>x.id==cid);if(t.remain>0&&!cid)return alert("ادھار کے لیے گاہک چنو");
 saving=true;
-for(let x of cart){let i=items.find(y=>y.id==x.id); db.collection("items").doc(x.id).update({qty:i.qty-x.qty})}
- db.collection("bills").add({customerId:cid,items:cart,...t,cash:+$("cash").value||0,easypaisa:+$("easypaisa").value||0,bank:+$("bank").value||0,date:new Date().toISOString()});
-if(cid&&t.remain!=0) db.collection("customers").doc(cid).update({balance:(c.balance||0)+t.remain});
+for(let x of cart){let i=items.find(y=>y.id==x.id);db.collection("items").doc(x.id).update({qty:i.qty-x.qty})}
+db.collection("bills").add({customerId:cid,items:cart,...t,cash:+$("cash").value||0,easypaisa:+$("easypaisa").value||0,bank:+$("bank").value||0,date:new Date().toISOString()});
+if(cid&&t.remain!=0)db.collection("customers").doc(cid).update({balance:(c.balance||0)+t.remain});
 lastBill=`Ali Electronics\nخراسان کیمپ، خزانہ شوگر مل، چارسدہ روڈ، پشاور\n0318-9007240 / 0319-7320956\n\n`+cart.map(x=>`${x.name} x ${x.qty} = ${rs(x.price*x.qty)}`).join("\n")+`\nاصل قیمت: ${rs(t.sub)}\nرعایت: ${rs(t.dis)}\nکل: ${rs(t.total)}\nنقد: ${rs($("cash").value)}\nایزی پیسہ: ${rs($("easypaisa").value)}\nبینک: ${rs($("bank").value)}\nباقی: ${rs(t.remain)}`;
-alert("بل محفوظ ہو گیا");cart=[];$("discount").value=$("cash").value=$("easypaisa").value=$("bank").value="";$("bqty").value=1;renderBill();saving=false}
+alert("بل محفوظ ہو گیا");cart=[];$("discount").value=$("cash").value=$("easypaisa").value=$("bank").value="";$("bqty").value=1;$("bsearch").value="";$("bitem").value="";renderItemPick();renderBill();saving=false}
 function sendWhatsApp(){if(!lastBill)return alert("پہلے بل محفوظ کرو");let c=customers.find(x=>x.id==$("bcustomer").value);let phone=c?c.phone.replace(/^0/,"92"):"";window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(lastBill))}
 </script></body></html>
