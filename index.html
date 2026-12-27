@@ -46,4 +46,80 @@ if(currentCat=="UPS"){$("itemForm").innerHTML=`<h3>نیا UPS</h3>
 <div class="lbl">5. کتنے MOSFET لگے ہوئے ہیں؟</div><input id="umosfet" placeholder="جیسے 8">
 <div class="lbl">6. کتنے ایمپیئر والی لگی ہوئی ہے؟</div><input id="uampere" placeholder="جیسے 40 ایمپیئر">
 <div class="lbl">7. بابن / ٹرانسفارمر کا سائز؟</div><input id="ubobin" placeholder="سائز لکھو">
-<div
+<div class="lbl">8. باڈی ٹاور یا پلین؟</div>${opts("body","ٹاور","پلین")}
+<div class="lbl">9. لوکل یا چائنا؟</div>${opts("make","لوکل","چائنا")}
+<div class="lbl">10. فروخت قیمت</div><input id="usell" type="number" placeholder="کتنے میں بیچیں گے">
+<div class="lbl">11. وارنٹی کتنی ہے؟</div><input id="uwarranty" placeholder="جیسے 6 مہینے">
+<div class="lbl">12. باڈی کی تصویر</div><input id="pbody" type="file" accept="image/*">
+<div class="lbl">ماڈیول کی تصویر</div><input id="pmodule" type="file" accept="image/*">
+<div class="lbl">سرکٹ کی تصویر</div><input id="pcircuit" type="file" accept="image/*">
+<div class="lbl">ٹرانسفارمر کی تصویر</div><input id="ptransformer" type="file" accept="image/*">
+<button onclick="addUPS()">UPS شامل کرو</button>`}
+else{$("itemForm").innerHTML=`<h3>نیا سامان</h3><input id="iname" placeholder="سامان کا نام"><input id="iqty" type="number" placeholder="تعداد"><input id="ibuy" type="number" placeholder="خرید قیمت"><input id="isell" type="number" placeholder="فروخت قیمت"><input id="iphoto" type="file" accept="image/*"><button onclick="addItem()">سامان شامل کرو</button>`}}
+function openCat(cat){currentCat=cat;$("folders").classList.add("hide");$("catView").classList.remove("hide");$("catTitle").innerText=cat;renderForm();renderItems()}
+function backStock(){currentCat="";$("folders").classList.remove("hide");$("catView").classList.add("hide");renderFolders()}
+async function addUPS(){if(!$("uwatt").value)return alert("واٹ لکھو");if(!sel.wire||!sel.circuit||!sel.body||!sel.make)return alert("سلور/کاپر، سرکٹ، باڈی اور لوکل/چائنا چنو");
+let photos={body:await photoData($("pbody").files[0]),module:await photoData($("pmodule").files[0]),circuit:await photoData($("pcircuit").files[0]),transformer:await photoData($("ptransformer").files[0])};
+await db.collection("items").add({name:"UPS "+$("uwatt").value+" "+sel.make,cat:"UPS",watt:$("uwatt").value,wire:sel.wire,circuit:sel.circuit,moduleWatt:$("umoduleWatt").value,mosfet:$("umosfet").value,ampere:$("uampere").value,bobin:$("ubobin").value,body:sel.body,make:sel.make,sell:+$("usell").value||0,warranty:$("uwarranty").value,photos,photo:photos.body,qty:999});
+alert("UPS شامل ہو گیا");renderForm()}
+async function addKhatam(){if(!$("kstaff").value)return alert("پہلے اپنا نام لکھو");if(!$("kname").value)return alert("سامان کا نام لکھو");localStorage.setItem("staffName",$("kstaff").value);let photo=await photoData($("kphoto").files[0]);await db.collection("khatam").add({staff:$("kstaff").value,name:$("kname").value,note:$("knote").value,qty:+$("kqty").value||0,photo,date:new Date().toISOString()});$("kname").value=$("knote").value=$("kqty").value=$("kphoto").value="";alert("بھیج دیا گیا")}
+function renderKhatam(){$("khatamTab").innerText="ختم سامان"+(khatamItems.length?" ("+khatamItems.length+")":"");$("khatamList").innerHTML=khatamItems.map(k=>`<div class="card">${k.photo?`<img class="bigimg" src="${k.photo}">`:""}<div class="row"><b>${k.name}</b><span>${new Date(k.date).toLocaleDateString()}</span></div><div>${k.note||""}</div>${k.qty?`<div class="bal">لانے ہیں: ${k.qty} پیس</div>`:""}<div>بتانے والا: <b>${k.staff}</b></div><button class="small" onclick="deleteKhatam('${k.id}')">✅ آ گیا، حذف کرو</button></div>`).join("")||'<div class="card">کوئی سامان ختم نہیں، سب موجود ہے</div>'}
+async function deleteKhatam(id){let k=khatamItems.find(x=>x.id==id);if(!confirm(k.name+" آ گیا ہے؟ فہرست سے حذف کر دوں؟"))return;await db.collection("khatam").doc(id).delete();alert("حذف ہو گیا")}
+async function addCustomer(){if(!$("cname").value)return alert("نام لکھو");await db.collection("customers").add({name:$("cname").value,phone:$("cphone").value,area:$("carea").value,balance:0});$("cname").value=$("cphone").value=$("carea").value="";alert("گاہک شامل ہو گیا")}
+function renderCustomers(){let q=$("search").value;$("customers").innerHTML=customers.filter(c=>c.name.includes(q)||c.phone.includes(q)).map(c=>`<div class="card"><div class="row"><b>${c.name}</b><span class="bal">${rs(c.balance)}</span></div><div>${c.phone} - ${c.area||""}</div><button class="small" onclick="receive('${c.id}')">پیسے وصول کرو</button> <button class="small blue" onclick="history('${c.id}')">حساب دیکھو</button><br><button class="small blue" onclick="fixBalance('${c.id}')">✏️ بیلنس ٹھیک کرو</button> <button class="cross" onclick="deleteCustomer('${c.id}')">✕</button><div id="h-${c.id}"></div></div>`).join("")}
+async function fixBalance(id){let c=customers.find(x=>x.id==id);let a=prompt(c.name+" کا صحیح بیلنس لکھو",c.balance||0);if(a===null)return;await db.collection("customers").doc(id).update({balance:+a||0});alert("بیلنس ٹھیک ہو گیا")}
+async function deleteCustomer(id){let c=customers.find(x=>x.id==id);if(!confirm(c.name+" کو حذف کر دوں؟"))return;await db.collection("customers").doc(id).delete();alert("گاہک حذف ہو گیا")}
+async function receive(id){let a=+prompt("کتنے پیسے وصول ہوئے؟");if(!a)return;let m=prompt("کیسے ملے؟ نقد / ایزی پیسہ / بینک","نقد");let c=customers.find(x=>x.id==id);await db.collection("payments").add({customerId:id,amount:a,method:m,date:new Date().toISOString()});await db.collection("customers").doc(id).update({balance:(c.balance||0)-a});alert("وصول ہو گئے")}
+async function history(id){
+let ps=await db.collection("payments").where("customerId","==",id).get();
+let bs=await db.collection("bills").where("customerId","==",id).get();
+let all=[];
+ps.docs.forEach(d=>{let p=d.data();all.push({date:p.date,html:`<div class="hist"><div class="row"><span>💰 <b>وصولی</b> - ${new Date(p.date).toLocaleDateString()}</span><button class="cross" onclick="deletePayment('${d.id}','${id}')">✕</button></div>${rs(p.amount)} - ${p.method}</div>`})});
+bs.docs.forEach(d=>{let b=d.data();let lines=(b.items||[]).map(x=>`${x.name} x ${x.qty} = ${rs(x.price*x.qty)}`).join("<br>");
+all.push({date:b.date,html:`<div class="hist"><div class="row"><span>🧾 <b>بل</b> - ${new Date(b.date).toLocaleDateString()}</span><button class="cross" onclick="deleteBill('${d.id}','${id}')">✕</button></div>${lines}<br>اصل قیمت: ${rs(b.sub)} | رعایت: ${rs(b.dis)}<br><b>کل: ${rs(b.total)}</b> | ادا: ${rs(b.paid)}<br>نقد: ${rs(b.cash)} | ایزی پیسہ: ${rs(b.easypaisa)} | بینک: ${rs(b.bank)}<br><span class="bal">باقی: ${rs(b.remain)}</span></div>`})});
+all.sort((a,b)=>new Date(b.date)-new Date(a.date));
+$("h-"+id).innerHTML=all.map(x=>x.html).join("")||"کوئی حساب نہیں"}
+async function deleteBill(bid,cid){
+if(!confirm("یہ بل حذف کر دوں؟ کھاتے اور اسٹاک سے بھی واپس ہو جائے گا"))return;
+let doc=await db.collection("bills").doc(bid).get();if(!doc.exists)return;let b=doc.data();
+for(let x of (b.items||[])){let i=items.find(y=>y.id==x.id);if(i)await db.collection("items").doc(x.id).update({qty:(i.qty||0)+x.qty})}
+let c=customers.find(x=>x.id==cid);
+if(c&&b.remain)await db.collection("customers").doc(cid).update({balance:(c.balance||0)-b.remain});
+await db.collection("bills").doc(bid).delete();
+alert("بل حذف ہو گیا");setTimeout(()=>history(cid),500)}
+async function deletePayment(pid,cid){
+if(!confirm("یہ وصولی حذف کر دوں؟ پیسے کھاتے میں واپس جمع ہو جائیں گے"))return;
+let doc=await db.collection("payments").doc(pid).get();if(!doc.exists)return;let p=doc.data();
+let c=customers.find(x=>x.id==cid);
+if(c)await db.collection("customers").doc(cid).update({balance:(c.balance||0)+p.amount});
+await db.collection("payments").doc(pid).delete();
+alert("وصولی حذف ہو گئی");setTimeout(()=>history(cid),500)}
+function photoData(file){return new Promise(r=>{if(!file)return r("");let img=new Image();img.onload=()=>{let c=document.createElement("canvas");let s=Math.min(1,400/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};img.src=URL.createObjectURL(file)})}
+async function addItem(){if(!$("iname").value)return alert("سامان کا نام لکھو");let photo=await photoData($("iphoto").files[0]);await db.collection("items").add({name:$("iname").value,qty:+$("iqty").value,buy:+$("ibuy").value,sell:+$("isell").value,photo,cat:currentCat});renderForm();alert("سامان شامل ہو گیا")}
+function upsCard(i){let p=i.photos||{};let ph=[["body","باڈی"],["module","ماڈیول"],["circuit","سرکٹ"],["transformer","ٹرانسفارمر"]].filter(x=>p[x[0]]).map(x=>`<figure><img src="${p[x[0]]}"><figcaption>${x[1]}</figcaption></figure>`).join("");
+return `<div class="card"><b>${i.name}</b><div>واٹ: ${i.watt||""} | ${i.wire||""} | سرکٹ: ${i.circuit||""}</div><div>ماڈیول: ${i.moduleWatt||""} | MOSFET: ${i.mosfet||""} | ایمپیئر والی: ${i.ampere||""}</div><div>بابن/ٹرانسفارمر: ${i.bobin||""} | باڈی: ${i.body||""} | ${i.make||""}</div><div>فروخت: <b>${rs(i.sell)}</b> | وارنٹی: ${i.warranty||""}</div><div class="photos">${ph}</div><div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div>`}
+function renderItems(){$("items").innerHTML=items.filter(i=>i.cat==currentCat).map(i=>i.cat=="UPS"?upsCard(i):`<div class="card"><div class="row">${i.photo?`<img src="${i.photo}">`:""}<b>${i.name}</b><span>موجود: ${i.qty}</span></div><div>خرید: ${rs(i.buy)} | فروخت: ${rs(i.sell)}</div><div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div>`).join("")||'<div class="card">اس فولڈر میں ابھی کوئی سامان نہیں</div>'}
+async function editItem(id){let i=items.find(x=>x.id==id);
+if(i.cat=="UPS"){let watt=prompt("کتنے واٹ کا ہے؟",i.watt||"");if(watt===null)return;let wire=prompt("سلور یا کاپر؟",i.wire||"");if(wire===null)return;let circuit=prompt("سرکٹ: لاہوری بورڈ یا اپنا بنایا ہوا؟",i.circuit||"");if(circuit===null)return;let moduleWatt=prompt("ماڈیول کتنے واٹ کا؟",i.moduleWatt||"");if(moduleWatt===null)return;let mosfet=prompt("کتنے MOSFET لگے ہیں؟",i.mosfet||"");if(mosfet===null)return;let ampere=prompt("کتنے ایمپیئر والی لگی ہے؟",i.ampere||"");if(ampere===null)return;let bobin=prompt("بابن/ٹرانسفارمر سائز؟",i.bobin||"");if(bobin===null)return;let body=prompt("باڈی ٹاور یا پلین؟",i.body||"");if(body===null)return;let make=prompt("لوکل یا چائنا؟",i.make||"");if(make===null)return;let sell=prompt("فروخت قیمت",i.sell);if(sell===null)return;let warranty=prompt("وارنٹی",i.warranty||"");if(warranty===null)return;
+await db.collection("items").doc(id).update({name:"UPS "+watt+" "+make,watt,wire,circuit,moduleWatt,mosfet,ampere,bobin,body,make,sell:+sell||0,warranty});alert("ٹھیک ہو گیا");return}
+let name=prompt("سامان کا نام",i.name);if(name===null)return;let qty=prompt("تعداد",i.qty);if(qty===null)return;let buy=prompt("خرید قیمت",i.buy);if(buy===null)return;let sell=prompt("فروخت قیمت",i.sell);if(sell===null)return;await db.collection("items").doc(id).update({name,qty:+qty||0,buy:+buy||0,sell:+sell||0});alert("ٹھیک ہو گیا")}
+async function deleteItem(id){let i=items.find(x=>x.id==id);if(!confirm(i.name+" کو اسٹاک سے حذف کر دوں؟"))return;await db.collection("items").doc(id).delete();alert("سامان حذف ہو گیا")}
+function renderItemPick(){let q=$("bsearch").value.trim().toLowerCase();if(!q){$("itemPick").innerHTML="";$("itemPick").style.display="none";return}$("itemPick").style.display="block";$("itemPick").innerHTML=items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>`<div class="pick ${i.id==$("bitem").value?"sel":""}" onclick="pickItem('${i.id}')"><span>${i.name}</span><b>${rs(i.sell)}${i.cat=="UPS"?"":" · موجود "+i.qty}</b></div>`).join("")||'<div class="pick">کوئی سامان نہیں ملا</div>'}
+function pickClear(){$("bitem").value="";renderItemPick()}
+function pickItem(id){let i=items.find(x=>x.id==id);$("bitem").value=id;$("bsearch").value=i.name;$("itemPick").innerHTML="";$("itemPick").style.display="none"}
+function addToBill(){let i=items.find(x=>x.id==$("bitem").value);if(!i)return alert("پہلے لسٹ سے سامان چنو");cart.push({id:i.id,name:i.name,price:i.sell,qty:+$("bqty").value});renderBill()}
+function removeFromBill(n){cart.splice(n,1);renderBill()}
+function newBill(){cart=[];lastBill="";$("discount").value=$("cash").value=$("easypaisa").value=$("bank").value="";$("bqty").value=1;$("bcustomer").value="";$("bsearch").value="";$("bitem").value="";renderItemPick();renderBill()}
+function totals(){let sub=cart.reduce((s,x)=>s+x.price*x.qty,0),dis=+$("discount").value||0,total=sub-dis,paid=(+$("cash").value||0)+(+$("easypaisa").value||0)+(+$("bank").value||0);return{sub,dis,total,paid,remain:total-paid}}
+function renderBill(){let t=totals();$("billItems").innerHTML=cart.map((x,n)=>`<div class="row"><span>${x.name} x ${x.qty}</span><b>${rs(x.price*x.qty)}</b><button class="cross" onclick="removeFromBill(${n})">✕</button></div>`).join("");$("billTotal").innerHTML=`اصل قیمت: ${rs(t.sub)}<br>رعایت: ${rs(t.dis)}<br><b>کل: ${rs(t.total)}</b><br>ادا: ${rs(t.paid)}<br><span class="bal">باقی: ${rs(t.remain)}</span>`}
+["discount","cash","easypaisa","bank"].forEach(id=>$(id).oninput=renderBill);
+let saving=false;
+async function saveBill(){if(saving)return;if(!cart.length)return alert("پہلے سامان شامل کرو");let t=totals(),cid=$("bcustomer").value,c=customers.find(x=>x.id==cid);if(t.remain>0&&!cid)return alert("ادھار کے لیے گاہک چنو");
+saving=true;
+for(let x of cart){let i=items.find(y=>y.id==x.id);db.collection("items").doc(x.id).update({qty:i.qty-x.qty})}
+db.collection("bills").add({customerId:cid,items:cart,...t,cash:+$("cash").value||0,easypaisa:+$("easypaisa").value||0,bank:+$("bank").value||0,date:new Date().toISOString()});
+if(cid&&t.remain!=0)db.collection("customers").doc(cid).update({balance:(c.balance||0)+t.remain});
+lastBill=`Ali Electronics\nخراسان کیمپ، خزانہ شوگر مل، چارسدہ روڈ، پشاور\n0318-9007240 / 0319-7320956\n\n`+cart.map(x=>`${x.name} x ${x.qty} = ${rs(x.price*x.qty)}`).join("\n")+`\nاصل قیمت: ${rs(t.sub)}\nرعایت: ${rs(t.dis)}\nکل: ${rs(t.total)}\nنقد: ${rs($("cash").value)}\nایزی پیسہ: ${rs($("easypaisa").value)}\nبینک: ${rs($("bank").value)}\nباقی: ${rs(t.remain)}`;
+alert("بل محفوظ ہو گیا");cart=[];$("discount").value=$("cash").value=$("easypaisa").value=$("bank").value="";$("bqty").value=1;$("bsearch").value="";$("bitem").value="";renderItemPick();renderBill();saving=false}
+function sendWhatsApp(){if(!lastBill)return alert("پہلے بل محفوظ کرو");let c=customers.find(x=>x.id==$("bcustomer").value);let phone=c?c.phone.replace(/^0/,"92"):"";window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(lastBill))}
+</script></body></html>
