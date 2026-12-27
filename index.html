@@ -61,7 +61,7 @@ if(c)await db.collection("customers").doc(cid).update({balance:(c.balance||0)+p.
 await db.collection("payments").doc(pid).delete();
 alert("وصولی حذف ہو گئی");setTimeout(()=>history(cid),500)}
 function photoData(file){return new Promise(r=>{if(!file)return r("");let img=new Image();img.onload=()=>{let c=document.createElement("canvas");let s=Math.min(1,400/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};img.src=URL.createObjectURL(file)})}
-async function addItem(){let photo=await photoData($("iphoto").files[0]): db.collection("items").add({name:$("iname").value,qty:+$("iqty").value,buy:+$("ibuy").value,sell:+$("isell").value,photo});alert("سامان شامل ہو گیا")}
+async function addItem(){let photo=await photoData($("iphoto").files[0]); db.collection("items").add({name:$("iname").value,qty:+$("iqty").value,buy:+$("ibuy").value,sell:+$("isell").value,photo});alert("سامان شامل ہو گیا")}
 function renderItems(){$("items").innerHTML=items.map(i=>`<div class="card"><div class="row">${i.photo?`<img src="${i.photo}">`:""}<b>${i.name}</b><span>موجود: ${i.qty}</span></div><div>خرید: ${rs(i.buy)} | فروخت: ${rs(i.sell)}</div></div>`).join("")}
 function addToBill(){let i=items.find(x=>x.id==$("bitem").value);if(!i)return;cart.push({id:i.id,name:i.name,price:i.sell,qty:+$("bqty").value});renderBill()}
 function removeFromBill(n){cart.splice(n,1);renderBill()}
