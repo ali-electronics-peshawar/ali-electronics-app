@@ -21,8 +21,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyA_FSAWkMaSTtpvZSdWWe_f-RYL0WYknyQ",authDomain:"ali-electronics-4e4ad.firebaseapp.com",projectId:"ali-electronics-4e4ad",storageBucket:"ali-electronics-4e4ad.firebasestorage.app",messagingSenderId:"1057796918487",appId:"1:1057796918487:web:df461ffa0807d2643cf492"});
-const auth=firebase.auth(),db=firebase.firestore();let customers=[],items=[],cart=[],lastBill="";
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+const
+  auth=firebase.auth(),db=firebase.firestore();let customers=[],items=[],cart=[],lastBill="";
+db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e))
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 const $=id=>document.getElementById(id),rs=n=>"Rs "+Number(n||0).toLocaleString();
 function login(){auth.signInWithEmailAndPassword($("email").value,$("pass").value).catch(e=>$("err").innerText="پاس ورڈ غلط ہے")}
 auth.onAuthStateChanged(u=>{$("login").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);if(u)load()});
