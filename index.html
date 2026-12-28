@@ -375,6 +375,12 @@ db.collection("bills").add({customerId:cid,items:cart,...t,cash:+$("cash").value
 if(cid&&t.remain!=0)db.collection("customers").doc(cid).update({balance:(c.balance||0)+t.remain});
 lastBill=`Ali Electronics\nخراسان کیمپ، خزانہ شوگر مل، چارسدہ روڈ، پشاور\n0318-9007240 / 0319-7320956\n\n`+cart.map(x=>`${x.name} x ${x.qty} = ${rs(x.price*x.qty)}`).join("\n")+`\nاصل قیمت: ${rs(t.sub)}\nرعایت: ${rs(t.dis)}\nکل: ${rs(t.total)}\nنقد: ${rs($("cash").value)}\nایزی پیسہ: ${rs($("easypaisa").value)}\nبینک: ${rs($("bank").value)}\nباقی: ${rs(t.remain)}`;
 alert("بل محفوظ ہو گیا");cart=[];$("discount").value=$("cash").value=$("easypaisa").value=$("bank").value="";$("bqty").value=1;$("bsearch").value="";$("bitem").value="";renderItemPick();renderBill();saving=false}
-function sendWhatsApp(){if(!lastBill)return alert("پہلے بل محفوظ کرو");let c=customers.find(x=>x.id==$("bcustomer").value);let phone=c?c.phone.replace(/^0/,"92"):"";window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(lastBill))}
+function sendWhatsApp(){if(!lastBill)return alert("پہلے بل محفوظ کرو");let c=customers.find(x=>x.id==$("bcustomer").value);let phone=c?c.phone.replace(/^0/,"92"):"";window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(lastBill))}function renderBills(){$("billList").innerHTML="<h3>پرانے بل</h3>"+(bills.slice(0,50).map(b=>{let c=customers.find(x=>x.id==b.customerId);let lines=(b.items||[]).map(x=>`${x.name} x ${x.qty} = ${rs(x.price*x.qty)}`).join("<br>");return `<div class="card"><div class="row"><b>🧾 ${c?c.name:"نقد گاہک"}</b><span>${new Date(b.date).toLocaleDateString()}</span><button class="cross" onclick="deleteBillList('${b.id}')">✕</button></div>${lines}<br><b>کل: ${rs(b.total)}</b> | ادا: ${rs(b.paid)}<br><span class="bal">باقی: ${rs(b.remain)}</span></div>`}).join("")||'<div class="card">ابھی کوئی بل نہیں</div>')}
+async function deleteBillList(id){if(!isAdmin)return;let b=bills.find(x=>x.id==id);if(!b)return;if(!confirm("یہ بل حذف کر دوں؟ سامان اسٹاک میں واپس اور باقی رقم کھاتے سے کم ہو جائے گی"))return;
+for(let x of (b.items||[])){let i=items.find(y=>y.id==x.id);if(i)await db.collection("items").doc(x.id).update({qty:(i.qty||0)+x.qty})}
+let c=customers.find(x=>x.id==b.customerId);
+if(c&&b.remain)await db.collection("customers").doc(b.customerId).update({balance:(c.balance||0)-b.remain});
+await db.collection("bills").doc(id).delete();alert("بل حذف ہو گیا")}
+renderBills();
 enhancePhotos();
 </script></body></html>
