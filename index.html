@@ -10,7 +10,8 @@
 <div id="stock" class="hide">
 <div id="folders" class="folders"></div>
 <div id="catView" class="hide"><button class="blue" onclick="backStock()">⬅ واپس فولڈر</button><h3 id="catTitle" style="text-align:center"></h3>
-<div class="card" id="itemForm"></div><div id="items"></div></div>
+<button id="addBtn" onclick="toggleForm()"></button>
+<div class="card hide" id="itemForm"></div><div id="items"></div></div>
 </div>
 <div id="bill" class="hide"><div class="card"><h3>نیا بل</h3><select id="bcustomer"></select><input id="bsearch" placeholder="سامان تلاش کرو" oninput="pickClear()"><div id="itemPick"></div><input id="bitem" type="hidden"><input id="bqty" type="number" value="1" placeholder="تعداد"><button class="blue" onclick="addToBill()">بل میں شامل کرو</button><div id="billItems"></div>
 <input id="discount" type="number" placeholder="رعایت"><input id="cash" type="number" placeholder="نقد"><input id="easypaisa" type="number" placeholder="ایزی پیسہ"><input id="bank" type="number" placeholder="بینک">
@@ -41,6 +42,8 @@ function opts3(key,a,b,c){return optsN(key,[a,b,c])}
 function optsN(key,arr){return `<div class="${arr.length>3?"opts6":"opts"}">`+arr.map(v=>`<button type="button" onclick="pickOpt('${key}','${v}',this)"><bdi>${v}</bdi></button>`).join("")+`</div>`}
 function pickOpt(key,val,btn){sel[key]=val;[...btn.parentNode.children].forEach(x=>x.classList.remove("on"));btn.classList.add("on")}
 function toggle(id){$("d-"+id).classList.toggle("open")}
+function toggleForm(){let f=$("itemForm");f.classList.toggle("hide");$("addBtn").innerText=f.classList.contains("hide")?"➕ نیا "+currentCat+" شامل کرو":"✕ بند کرو"}
+function hideForm(){$("itemForm").classList.add("hide");$("addBtn").innerText="➕ نیا "+currentCat+" شامل کرو"}
 function renderForm(){sel={};
 if(currentCat=="Inverter"){$("itemForm").innerHTML=`<h3>نیا Inverter</h3>
 <div class="lbl">1. کتنے کلو واٹ ہے؟</div>${optsN("kw",["5 کلو واٹ","7 کلو واٹ","8 کلو واٹ","10 کلو واٹ","12 کلو واٹ","20 کلو واٹ"])}
@@ -83,16 +86,16 @@ else if(currentCat=="UPS"){$("itemForm").innerHTML=`<h3>نیا UPS</h3>
 <div class="lbl">ٹرانسفارمر کی تصویر</div><input id="ptransformer" type="file" accept="image/*">
 <button onclick="addUPS()">UPS شامل کرو</button>`}
 else{$("itemForm").innerHTML=`<h3>نیا سامان</h3><input id="iname" placeholder="سامان کا نام"><input id="iqty" type="number" placeholder="تعداد"><input id="ibuy" type="number" placeholder="خرید قیمت"><input id="isell" type="number" placeholder="فروخت قیمت"><input id="iphoto" type="file" accept="image/*"><button onclick="addItem()">سامان شامل کرو</button>`}}
-function openCat(cat){currentCat=cat;$("folders").classList.add("hide");$("catView").classList.remove("hide");$("catTitle").innerText=cat;renderForm();renderItems()}
+function openCat(cat){currentCat=cat;$("folders").classList.add("hide");$("catView").classList.remove("hide");$("catTitle").innerText=cat;renderForm();hideForm();renderItems()}
 function backStock(){currentCat="";$("folders").classList.remove("hide");$("catView").classList.add("hide");renderFolders()}
 async function addInverter(){if(!sel.kw)return alert("کلو واٹ چنو");if(!sel.booster||!sel.pcb||!sel.wapda||!sel.capUF||!sel.ring||!sel.ringWire||!sel.ibody||!sel.lcd)return alert("booster، PCB، واپڈا، Capacitor uF، رنگ، باڈی اور LCD چنو");
 let photos={pcb:await photoData($("ppcb").files[0]),pcbback:await photoData($("ppcbback").files[0]),body1:await photoData($("pbody1").files[0]),body2:await photoData($("pbody2").files[0])};
 await db.collection("items").add({name:"Inverter "+sel.kw,cat:"Inverter",kw:sel.kw,solar:$("isolar").value,booster:sel.booster,pcb:sel.pcb,wapda:sel.wapda,igbt:$("iigbt").value,igbtCompany:$("iigbtCompany").value,cap:$("icap").value,capUF:sel.capUF,ring:sel.ring,ringWire:sel.ringWire,ibody:sel.ibody,lcd:sel.lcd,sell:+$("isell").value||0,warranty:$("iwarranty").value,photos,photo:photos.body1,qty:999});
-alert("Inverter شامل ہو گیا");renderForm()}
+alert("Inverter شامل ہو گیا");renderForm();hideForm()}
 async function addUPS(){if(!$("uwatt").value)return alert("واٹ لکھو");if(!sel.wire||!sel.circuit||!sel.body||!sel.make)return alert("سلور/کاپر، سرکٹ، باڈی اور لوکل/چائنا چنو");
 let photos={body:await photoData($("pbody").files[0]),module:await photoData($("pmodule").files[0]),circuit:await photoData($("pcircuit").files[0]),transformer:await photoData($("ptransformer").files[0])};
 await db.collection("items").add({name:"UPS "+$("uwatt").value+" "+sel.make,cat:"UPS",watt:$("uwatt").value,wire:sel.wire,primary:$("uprimary").value,secondary:$("usecondary").value,circuit:sel.circuit,moduleWatt:$("umoduleWatt").value,mosfet:$("umosfet").value,ampere:$("uampere").value,bobin:$("ubobin").value,body:sel.body,make:sel.make,sell:+$("usell").value||0,warranty:$("uwarranty").value,photos,photo:photos.body,qty:999});
-alert("UPS شامل ہو گیا");renderForm()}
+alert("UPS شامل ہو گیا");renderForm();hideForm()}
 async function addKhatam(){if(!$("kstaff").value)return alert("پہلے اپنا نام لکھو");if(!$("kname").value)return alert("سامان کا نام لکھو");localStorage.setItem("staffName",$("kstaff").value);let photo=await photoData($("kphoto").files[0]);await db.collection("khatam").add({staff:$("kstaff").value,name:$("kname").value,note:$("knote").value,qty:+$("kqty").value||0,photo,date:new Date().toISOString()});$("kname").value=$("knote").value=$("kqty").value=$("kphoto").value="";alert("بھیج دیا گیا")}
 function renderKhatam(){$("khatamTab").innerText="ختم سامان"+(khatamItems.length?" ("+khatamItems.length+")":"");$("khatamList").innerHTML=khatamItems.map(k=>`<div class="card">${k.photo?`<img class="bigimg" src="${k.photo}">`:""}<div class="row"><b>${k.name}</b><span>${new Date(k.date).toLocaleDateString()}</span></div><div>${k.note||""}</div>${k.qty?`<div class="bal">لانے ہیں: ${k.qty} پیس</div>`:""}<div>بتانے والا: <b>${k.staff}</b></div><button class="small" onclick="deleteKhatam('${k.id}')">✅ آ گیا، حذف کرو</button></div>`).join("")||'<div class="card">کوئی سامان ختم نہیں، سب موجود ہے</div>'}
 async function deleteKhatam(id){let k=khatamItems.find(x=>x.id==id);if(!confirm(k.name+" آ گیا ہے؟ فہرست سے حذف کر دوں؟"))return;await db.collection("khatam").doc(id).delete();alert("حذف ہو گیا")}
@@ -126,7 +129,7 @@ if(c)await db.collection("customers").doc(cid).update({balance:(c.balance||0)+p.
 await db.collection("payments").doc(pid).delete();
 alert("وصولی حذف ہو گئی");setTimeout(()=>history(cid),500)}
 function photoData(file){return new Promise(r=>{if(!file)return r("");let img=new Image();img.onload=()=>{let c=document.createElement("canvas");let s=Math.min(1,400/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};img.src=URL.createObjectURL(file)})}
-async function addItem(){if(!$("iname").value)return alert("سامان کا نام لکھو");let photo=await photoData($("iphoto").files[0]);await db.collection("items").add({name:$("iname").value,qty:+$("iqty").value,buy:+$("ibuy").value,sell:+$("isell").value,photo,cat:currentCat});renderForm();alert("سامان شامل ہو گیا")}
+async function addItem(){if(!$("iname").value)return alert("سامان کا نام لکھو");let photo=await photoData($("iphoto").files[0]);await db.collection("items").add({name:$("iname").value,qty:+$("iqty").value,buy:+$("ibuy").value,sell:+$("isell").value,photo,cat:currentCat});renderForm();hideForm();alert("سامان شامل ہو گیا")}
 function line(label,val){return val?`<div>${label}: <bdi>${val}</bdi></div>`:""}
 function invCard(i){let p=i.photos||{};let ph=[["pcb","PCB"],["pcbback","PCB پچھلی سائیڈ"],["body1","باڈی ایک سائیڈ"],["body2","باڈی دوسری سائیڈ"]].filter(x=>p[x[0]]).map(x=>`<figure><img src="${p[x[0]]}"><figcaption>${x[1]}</figcaption></figure>`).join("");
 return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row"><b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>فروخت: <b>${rs(i.sell)}</b>${i.warranty?` | وارنٹی: <bdi>${i.warranty}</bdi>`:""}</div></div>
