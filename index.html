@@ -25,7 +25,7 @@
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 firebase.initializeApp({apiKey:"AIzaSyA_FSAWkMaSTtpvZSdWWe_f-RYL0WYknyQ",authDomain:"ali-electronics-4e4ad.firebaseapp.com",projectId:"ali-electronics-4e4ad",storageBucket:"ali-electronics-4e4ad.firebasestorage.app",messagingSenderId:"1057796918487",appId:"1:1057796918487:web:df461ffa0807d2643cf492"});
 const auth=firebase.auth(),db=firebase.firestore();let customers=[],items=[],cart=[],lastBill="",khatamItems=[],currentCat="",sel={};
-const CATS=[["Inverter","⚡"],["UPS","🔋"],["Stabilizer","📟"],["Charger","🔌"],["IGBT","🔲"],["DC Wire","🧵"],["Used","♻️"],["Others","📦"]];
+const CATS=[["Inverter","⚡"],["UPS","🔋"],["Stabilizer","📟"],["Charger","🔌"],["IGBT","🔲"],["Wire","🧵"],["Used","♻️"],["Others","📦"]];
 db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e));
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 const $=id=>document.getElementById(id),rs=n=>"Rs "+Number(n||0).toLocaleString();
@@ -36,11 +36,14 @@ function show(id){["khata","stock","bill","khatam"].forEach(x=>$(x).classList.to
 function load(){db.collection("customers").onSnapshot(s=>{customers=s.docs.map(d=>({id:d.id,...d.data()}));renderCustomers();$("bcustomer").innerHTML='<option value="">نقد گاہک</option>'+customers.map(c=>`<option value="${c.id}">${c.name} - ${c.phone}</option>`).join("")});
 db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderFolders();renderItems();renderItemPick()});
 db.collection("khatam").onSnapshot(s=>{khatamItems=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.date)-new Date(a.date));renderKhatam()})}
-function renderFolders(){$("folders").innerHTML=CATS.map(c=>`<div class="folder" onclick="openCat('${c[0]}')"><span class="icon">${c[1]}</span>${c[0]}<br><small>${items.filter(i=>i.cat==c[0]).length} سامان</small></div>`).join("")}
+function inCat(i,cat){return cat=="Wire"?(i.cat=="Wire"||i.cat=="DC Wire"):i.cat==cat}
+function isWire(i){return i.cat=="Wire"||i.cat=="DC Wire"}
+function renderFolders(){$("folders").innerHTML=CATS.map(c=>`<div class="folder" onclick="openCat('${c[0]}')"><span class="icon">${c[1]}</span>${c[0]}<br><small>${items.filter(i=>inCat(i,c[0])).length} سامان</small></div>`).join("")}
 function opts(key,a,b){return optsN(key,[a,b])}
 function opts3(key,a,b,c){return optsN(key,[a,b,c])}
 function optsN(key,arr){return `<div class="${arr.length>3?"opts6":"opts"}">`+arr.map(v=>`<button type="button" onclick="pickOpt('${key}','${v}',this)"><bdi>${v}</bdi></button>`).join("")+`</div>`}
 function pickOpt(key,val,btn){sel[key]=val;[...btn.parentNode.children].forEach(x=>x.classList.remove("on"));btn.classList.add("on");if(key=="cmake"){$("csourceBox").classList.toggle("hide",val!="لوکل");if(val!="لوکل")sel.csource=""}}
+function pickWireType(val,btn){sel.wireType=val;[...btn.parentNode.children].forEach(x=>x.classList.remove("on"));btn.classList.add("on");$("acBox").classList.toggle("hide",val!="AC Wire");$("dcBox").classList.toggle("hide",val!="DC Wire")}
 function toggle(id){$("d-"+id).classList.toggle("open")}
 function toggleForm(){let f=$("itemForm");f.classList.toggle("hide");$("addBtn").innerText=f.classList.contains("hide")?"➕ نیا "+currentCat+" شامل کرو":"✕ بند کرو"}
 function hideForm(){$("itemForm").classList.add("hide");$("addBtn").innerText="➕ نیا "+currentCat+" شامل کرو"}
@@ -109,7 +112,18 @@ else if(currentCat=="Charger"){$("itemForm").innerHTML=`<h3>نیا Charger</h3>
 <div class="lbl">7. سرکٹ کے اندر کی تصویر</div><input id="pcinside" type="file" accept="image/*">
 <div class="lbl">8. اوپر سے باہر کی تصویر</div><input id="pcoutside" type="file" accept="image/*">
 <button onclick="addCharger()">Charger شامل کرو</button>`}
-else if(currentCat=="DC Wire"){$("itemForm").innerHTML=`<h3>نیا DC Wire</h3>
+else if(currentCat=="Wire"){$("itemForm").innerHTML=`<h3>نیا Wire</h3>
+<div class="opts"><button type="button" onclick="pickWireType('AC Wire',this)"><bdi>AC Wire</bdi></button><button type="button" onclick="pickWireType('DC Wire',this)"><bdi>DC Wire</bdi></button></div>
+<div id="acBox" class="hide">
+<div class="lbl">1. کتنے گیج کی ہے؟</div>${optsN("gauge",["3/29","7/29","7/36","7/44","7/52"])}
+<div class="lbl">2. فل گیج ہے یا عام گیج؟</div>${opts("gaugeType","فل گیج","عام گیج")}
+<div class="lbl">3. سلور ہے یا کاپر؟</div>${opts("awire","سلور","کاپر")}
+<div class="lbl">4. کون سی کمپنی کی ہے؟</div><input id="acompany" placeholder="کمپنی کا نام لکھو">
+<div class="lbl">5. فی گز قیمت</div><input id="asell" type="number" placeholder="فی گز کتنے میں بیچیں گے">
+<div class="lbl">6. Wire کی تصویر</div><input id="pawire" type="file" accept="image/*">
+<div class="lbl">7. پورے بنڈل کی تصویر</div><input id="pabundle" type="file" accept="image/*">
+<button onclick="addACWire()">AC Wire شامل کرو</button></div>
+<div id="dcBox" class="hide">
 <div class="lbl">1. کتنے mm کی ہے؟</div><input id="dmm" placeholder="جیسے 4 mm">
 <div class="lbl">2. کون سی کمپنی کی ہے؟</div><input id="dcompany" placeholder="کمپنی کا نام لکھو">
 <div class="lbl">3. سنگل ہے یا ڈبل؟</div>${opts("dtype","سنگل","ڈبل")}
@@ -117,13 +131,17 @@ else if(currentCat=="DC Wire"){$("itemForm").innerHTML=`<h3>نیا DC Wire</h3>
 <div class="lbl">5. فی گز قیمت</div><input id="dsell" type="number" placeholder="فی گز کتنے میں بیچیں گے">
 <div class="lbl">6. صرف تار کی تصویر</div><input id="pdwire" type="file" accept="image/*">
 <div class="lbl">7. بنڈل کی تصویر</div><input id="pdbundle" type="file" accept="image/*">
-<button onclick="addDCWire()">DC Wire شامل کرو</button>`}
+<button onclick="addDCWire()">DC Wire شامل کرو</button></div>`}
 else{$("itemForm").innerHTML=`<h3>نیا سامان</h3><input id="iname" placeholder="سامان کا نام"><input id="iqty" type="number" placeholder="تعداد"><input id="ibuy" type="number" placeholder="خرید قیمت"><input id="isell" type="number" placeholder="فروخت قیمت"><input id="iphoto" type="file" accept="image/*"><button onclick="addItem()">سامان شامل کرو</button>`}}
 function openCat(cat){currentCat=cat;$("folders").classList.add("hide");$("catView").classList.remove("hide");$("catTitle").innerText=cat;renderForm();hideForm();renderItems()}
 function backStock(){currentCat="";$("folders").classList.remove("hide");$("catView").classList.add("hide");renderFolders()}
+async function addACWire(){if(!sel.gauge)return alert("گیج چنو");if(!sel.gaugeType||!sel.awire)return alert("فل/عام گیج اور سلور/کاپر چنو");if(!$("acompany").value)return alert("کمپنی لکھو");
+let photos={wire:await photoData($("pawire").files[0]),bundle:await photoData($("pabundle").files[0])};
+await db.collection("items").add({name:"AC Wire "+sel.gauge+" "+$("acompany").value,cat:"Wire",wireType:"AC Wire",gauge:sel.gauge,gaugeType:sel.gaugeType,awire:sel.awire,company:$("acompany").value,sell:+$("asell").value||0,photos,photo:photos.wire,qty:999});
+alert("AC Wire شامل ہو گئی");renderForm();hideForm()}
 async function addDCWire(){if(!$("dmm").value)return alert("mm لکھو");if(!$("dcompany").value)return alert("کمپنی لکھو");if(!sel.dtype||!sel.dwire)return alert("سنگل/ڈبل اور کاپر/سلور چنو");
 let photos={wire:await photoData($("pdwire").files[0]),bundle:await photoData($("pdbundle").files[0])};
-await db.collection("items").add({name:"DC Wire "+$("dmm").value+" "+$("dcompany").value,cat:"DC Wire",mm:$("dmm").value,company:$("dcompany").value,dtype:sel.dtype,dwire:sel.dwire,sell:+$("dsell").value||0,photos,photo:photos.wire,qty:999});
+await db.collection("items").add({name:"DC Wire "+$("dmm").value+" "+$("dcompany").value,cat:"Wire",wireType:"DC Wire",mm:$("dmm").value,company:$("dcompany").value,dtype:sel.dtype,dwire:sel.dwire,sell:+$("dsell").value||0,photos,photo:photos.wire,qty:999});
 alert("DC Wire شامل ہو گئی");renderForm();hideForm()}
 async function addStabilizer(){if(!$("swatt").value)return alert("واٹ لکھو");if(!sel.swire||!sel.srelay||!sel.stimer||!sel.scircuitType)return alert("سلور/کاپر، relay، ٹائمر اور ڈیجیٹل/لوکل چنو");
 let photos={transformer:await photoData($("pstransformer").files[0]),back:await photoData($("psback").files[0]),side:await photoData($("psside").files[0])};
@@ -188,15 +206,20 @@ return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div cla
 function chargerCard(i){let p=i.photos||{};let ph=[["inside","سرکٹ کے اندر"],["outside","اوپر سے باہر"]].filter(x=>p[x[0]]).map(x=>`<figure><img src="${p[x[0]]}"><figcaption>${x[1]}</figcaption></figure>`).join("");
 return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row"><b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>فروخت: <b>${rs(i.sell)}</b></div></div>
 <div class="detail" id="d-${i.id}"><div>ایمپیئر: <bdi><b>${i.camp||""}</b></bdi></div>${line("چائنا/لوکل",i.cmake)}${line("اپنا بنایا ہوا/لاہوری",i.csource)}${line("آؤٹ پٹ آٹو",i.cauto)}${line("بیٹری",i.cbattery)}<div class="photos">${ph}</div><div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
+function acCard(i){let p=i.photos||{};let ph=[["wire","Wire"],["bundle","پورا بنڈل"]].filter(x=>p[x[0]]).map(x=>`<figure><img src="${p[x[0]]}"><figcaption>${x[1]}</figcaption></figure>`).join("");
+return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row"><b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>فی گز: <b>${rs(i.sell)}</b></div></div>
+<div class="detail" id="d-${i.id}">${line("گیج",i.gauge)}${line("فل گیج/عام گیج",i.gaugeType)}${line("سلور/کاپر",i.awire)}${line("کمپنی",i.company)}<div>فی گز قیمت: ${rs(i.sell)}</div><div class="photos">${ph}</div><div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
 function dcCard(i){let p=i.photos||{};let ph=[["wire","صرف تار"],["bundle","بنڈل"]].filter(x=>p[x[0]]).map(x=>`<figure><img src="${p[x[0]]}"><figcaption>${x[1]}</figcaption></figure>`).join("");
 return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row"><b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>فی گز: <b>${rs(i.sell)}</b></div></div>
 <div class="detail" id="d-${i.id}">${line("mm",i.mm)}${line("کمپنی",i.company)}${line("سنگل/ڈبل",i.dtype)}${line("کاپر/سلور",i.dwire)}<div>فی گز قیمت: ${rs(i.sell)}</div><div class="photos">${ph}</div><div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
 function genCard(i){return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row">${i.photo?`<img src="${i.photo}">`:""}<b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>فروخت: <b>${rs(i.sell)}</b> | موجود: ${i.qty}</div></div>
 <div class="detail" id="d-${i.id}">${line("موجود",i.qty)}<div>خرید: ${rs(i.buy)}</div><div>فروخت: ${rs(i.sell)}</div>${i.photo?`<img class="bigimg" src="${i.photo}">`:""}<div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
-function renderItems(){$("items").innerHTML=items.filter(i=>i.cat==currentCat).map(i=>i.cat=="Inverter"?invCard(i):i.cat=="UPS"?upsCard(i):i.cat=="Stabilizer"?stabCard(i):i.cat=="Charger"?chargerCard(i):i.cat=="DC Wire"?dcCard(i):genCard(i)).join("")||'<div class="card">اس فولڈر میں ابھی کوئی سامان نہیں</div>'}
+function renderItems(){$("items").innerHTML=items.filter(i=>inCat(i,currentCat)).map(i=>i.cat=="Inverter"?invCard(i):i.cat=="UPS"?upsCard(i):i.cat=="Stabilizer"?stabCard(i):i.cat=="Charger"?chargerCard(i):isWire(i)?(i.wireType=="AC Wire"?acCard(i):dcCard(i)):genCard(i)).join("")||'<div class="card">اس فولڈر میں ابھی کوئی سامان نہیں</div>'}
 async function editItem(id){let i=items.find(x=>x.id==id);
-if(i.cat=="DC Wire"){let mm=prompt("کتنے mm کی ہے؟",i.mm||"");if(mm===null)return;let company=prompt("کون سی کمپنی کی ہے؟",i.company||"");if(company===null)return;let dtype=prompt("سنگل یا ڈبل؟",i.dtype||"");if(dtype===null)return;let dwire=prompt("کاپر یا سلور؟",i.dwire||"");if(dwire===null)return;let sell=prompt("فی گز قیمت",i.sell);if(sell===null)return;
-await db.collection("items").doc(id).update({name:"DC Wire "+mm+" "+company,mm,company,dtype,dwire,sell:+sell||0});alert("ٹھیک ہو گیا");return}
+if(isWire(i)&&i.wireType=="AC Wire"){let gauge=prompt("کتنے گیج کی ہے؟ 3/29 / 7/29 / 7/36 / 7/44 / 7/52",i.gauge||"");if(gauge===null)return;let gaugeType=prompt("فل گیج یا عام گیج؟",i.gaugeType||"");if(gaugeType===null)return;let awire=prompt("سلور یا کاپر؟",i.awire||"");if(awire===null)return;let company=prompt("کون سی کمپنی کی ہے؟",i.company||"");if(company===null)return;let sell=prompt("فی گز قیمت",i.sell);if(sell===null)return;
+await db.collection("items").doc(id).update({name:"AC Wire "+gauge+" "+company,cat:"Wire",gauge,gaugeType,awire,company,sell:+sell||0});alert("ٹھیک ہو گیا");return}
+if(isWire(i)){let mm=prompt("کتنے mm کی ہے؟",i.mm||"");if(mm===null)return;let company=prompt("کون سی کمپنی کی ہے؟",i.company||"");if(company===null)return;let dtype=prompt("سنگل یا ڈبل؟",i.dtype||"");if(dtype===null)return;let dwire=prompt("کاپر یا سلور؟",i.dwire||"");if(dwire===null)return;let sell=prompt("فی گز قیمت",i.sell);if(sell===null)return;
+await db.collection("items").doc(id).update({name:"DC Wire "+mm+" "+company,cat:"Wire",wireType:"DC Wire",mm,company,dtype,dwire,sell:+sell||0});alert("ٹھیک ہو گیا");return}
 if(i.cat=="Stabilizer"){let watt=prompt("کتنے واٹ کا ہے؟",i.watt||"");if(watt===null)return;let transformer=prompt("ٹرانسفارمر کس سائز کی ہے؟",i.transformer||"");if(transformer===null)return;let wire=prompt("سلور یا کاپر؟",i.wire||"");if(wire===null)return;let circuitName=prompt("سرکٹ کون سا لگا ہے؟",i.circuitName||"");if(circuitName===null)return;let relay=prompt("سرکٹ کتنے relay والی ہے؟ 2 relay / 3 relay / 4 relay / 5 relay",i.relay||"");if(relay===null)return;let timer=prompt("ٹائمر موجود ہے؟ ہاں / نہیں",i.timer||"");if(timer===null)return;let circuitType=prompt("سرکٹ ڈیجیٹل یا لوکل؟",i.circuitType||"");if(circuitType===null)return;let sell=prompt("فروخت قیمت",i.sell);if(sell===null)return;let warranty=prompt("وارنٹی",i.warranty||"");if(warranty===null)return;
 await db.collection("items").doc(id).update({name:"Stabilizer "+watt,watt,transformer,wire,circuitName,relay,timer,circuitType,sell:+sell||0,warranty});alert("ٹھیک ہو گیا");return}
 if(i.cat=="Charger"){let camp=prompt("کتنے ایمپیئر کا ہے؟ 10A / 20A / 30A / 40A / 60A",i.camp||"");if(camp===null)return;let cmake=prompt("چائنا یا لوکل؟",i.cmake||"");if(cmake===null)return;let csource=i.csource||"";if(cmake=="لوکل"){csource=prompt("اپنا بنایا ہوا یا لاہوری؟",csource);if(csource===null)return}else csource="";let cauto=prompt("آؤٹ پٹ آٹو موجود ہے؟ ہاں / نہیں",i.cauto||"");if(cauto===null)return;let cbattery=prompt("عام بیٹری یا ٹیوبلر بیٹری؟",i.cbattery||"");if(cbattery===null)return;let sell=prompt("فروخت قیمت",i.sell);if(sell===null)return;
@@ -207,10 +230,10 @@ if(i.cat=="UPS"){let watt=prompt("کتنے واٹ کا ہے؟",i.watt||"");if(wa
 await db.collection("items").doc(id).update({name:"UPS "+watt+" "+make,watt,wire,primary,secondary,circuit,moduleWatt,mosfet,ampere,bobin,body,make,sell:+sell||0,warranty});alert("ٹھیک ہو گیا");return}
 let name=prompt("سامان کا نام",i.name);if(name===null)return;let qty=prompt("تعداد",i.qty);if(qty===null)return;let buy=prompt("خرید قیمت",i.buy);if(buy===null)return;let sell=prompt("فروخت قیمت",i.sell);if(sell===null)return;await db.collection("items").doc(id).update({name,qty:+qty||0,buy:+buy||0,sell:+sell||0});alert("ٹھیک ہو گیا")}
 async function deleteItem(id){let i=items.find(x=>x.id==id);if(!confirm(i.name+" کو اسٹاک سے حذف کر دوں؟"))return;await db.collection("items").doc(id).delete();alert("سامان حذف ہو گیا")}
-function renderItemPick(){let q=$("bsearch").value.trim().toLowerCase();if(!q){$("itemPick").innerHTML="";$("itemPick").style.display="none";return}$("itemPick").style.display="block";$("itemPick").innerHTML=items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>`<div class="pick ${i.id==$("bitem").value?"sel":""}" onclick="pickItem('${i.id}')"><span>${i.name}</span><b>${rs(i.sell)}${i.cat=="DC Wire"?" فی گز":""}${(i.cat=="UPS"||i.cat=="Inverter"||i.cat=="Charger"||i.cat=="Stabilizer"||i.cat=="DC Wire")?"":" · موجود "+i.qty}</b></div>`).join("")||'<div class="pick">کوئی سامان نہیں ملا</div>'}
+function renderItemPick(){let q=$("bsearch").value.trim().toLowerCase();if(!q){$("itemPick").innerHTML="";$("itemPick").style.display="none";return}$("itemPick").style.display="block";$("itemPick").innerHTML=items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>`<div class="pick ${i.id==$("bitem").value?"sel":""}" onclick="pickItem('${i.id}')"><span>${i.name}</span><b>${rs(i.sell)}${isWire(i)?" فی گز":""}${(i.cat=="UPS"||i.cat=="Inverter"||i.cat=="Charger"||i.cat=="Stabilizer"||isWire(i))?"":" · موجود "+i.qty}</b></div>`).join("")||'<div class="pick">کوئی سامان نہیں ملا</div>'}
 function pickClear(){$("bitem").value="";renderItemPick()}
 function pickItem(id){let i=items.find(x=>x.id==id);$("bitem").value=id;$("bsearch").value=i.name;$("itemPick").innerHTML="";$("itemPick").style.display="none"}
-function addToBill(){let i=items.find(x=>x.id==$("bitem").value);if(!i)return alert("پہلے لسٹ سے سامان چنو");cart.push({id:i.id,name:i.name+(i.cat=="DC Wire"?" (فی گز)":""),price:i.sell,qty:+$("bqty").value});renderBill()}
+function addToBill(){let i=items.find(x=>x.id==$("bitem").value);if(!i)return alert("پہلے لسٹ سے سامان چنو");cart.push({id:i.id,name:i.name+(isWire(i)?" (فی گز)":""),price:i.sell,qty:+$("bqty").value});renderBill()}
 function removeFromBill(n){cart.splice(n,1);renderBill()}
 function newBill(){cart=[];lastBill="";$("discount").value=$("cash").value=$("easypaisa").value=$("bank").value="";$("bqty").value=1;$("bcustomer").value="";$("bsearch").value="";$("bitem").value="";renderItemPick();renderBill()}
 function totals(){let sub=cart.reduce((s,x)=>s+x.price*x.qty,0),dis=+$("discount").value||0,total=sub-dis,paid=(+$("cash").value||0)+(+$("easypaisa").value||0)+(+$("bank").value||0);return{sub,dis,total,paid,remain:total-paid}}
