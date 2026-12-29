@@ -97,7 +97,7 @@ $("gaddBtn").innerText=val+" شامل کرو"}
 function toggle(id){$("d-"+id).classList.toggle("open")}
 function toggleForm(){let f=$("itemForm");f.classList.toggle("hide");$("addBtn").innerText=f.classList.contains("hide")?"➕ نیا "+displayCat()+" شامل کرو":"✕ بند کرو"}
 function hideForm(){$("itemForm").classList.add("hide");$("addBtn").innerText="➕ نیا "+displayCat()+" شامل کرو"}
-function renderForm(){sel={};
+function renderForm(){sel={};let box=$("itemForm");
 if(currentCat=="Breakers"){
 box.innerHTML=`<h3>نیا بریکر</h3>
 <div class="lbl">1. کمپنی کا نام کیا ہے؟</div><input id="brcompany" placeholder="کمپنی کا نام لکھو">
