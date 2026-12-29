@@ -237,12 +237,13 @@ else if(currentCat=="Others"){$("itemForm").innerHTML=`<h3>نیا Others</h3>
 <div class="lbl">2. اس کی قیمت کیا ہے؟</div><input id="osell" type="number" placeholder="کتنے میں بیچیں گے">
 <div class="lbl">3. اس کی تصویر</div><input id="ophoto" type="file" accept="image/*">
 <button onclick="addOthers()">شامل کرو</button>`}
+  else if(currentCat=="Breakers"){$("itemForm").innerHTML=`<h3>نیا ${breakerSub}</h3><div class="lbl">1. کمپنی کا نام؟</div><input id="brcompany" placeholder="کمپنی کا نام"><div class="lbl">2. ایمپیئر کتنے ہیں؟</div><input id="bramp" type="number" placeholder="ایمپیئر">${breakerSub!="Protector"?'<div class="lbl">3. سنگل ہے یا ڈبل؟</div>'+opt("brpole","Single")+opt("brpole","Double"):""}<div class="lbl">4. کتنے میں بیچیں گے؟</div><input id="brsell" type="number" placeholder="فروخت قیمت"><div class="lbl">5. وارنٹی کتنی ہے؟</div><input id="brwarranty" placeholder="وارنٹی"><div class="lbl">6. اس کی تصویر</div><input id="brphoto" type="file" accept="image/*"><button onclick="addBreaker()">شامل کرو</button>`}
 else{$("itemForm").innerHTML=`<h3>نیا سامان</h3><input id="iname" placeholder="سامان کا نام"><input id="iqty" type="number" placeholder="تعداد"><input id="ibuy" type="number" placeholder="خرید قیمت"><input id="isell" type="number" placeholder="فروخت قیمت"><input id="iphoto" type="file" accept="image/*"><button onclick="addItem()">سامان شامل کرو</button>`}
 enhancePhotos()}
 function openCat(cat){go({v:"cat",cat:cat})}
 function openCatNow(cat){currentCat=cat;usedSub="";breakerSub="";$("folders").classList.add("hide");$("catView").classList.remove("hide");$("catTitle").innerText=cat;
 if(cat=="Used"){$("usedFolders").classList.remove("hide");$("breakerFolders").classList.add("hide");$("addBtn").classList.add("hide");$("itemForm").classList.add("hide");$("items").innerHTML="";renderUsedFolders()}
-else if(cat=="Breakers"){$("breakerFolders").classList.add("hide");$("usedFolders").classList.add("hide");$("addBtn").classList.remove("hide");breakerSub="";renderForm();hideForm();renderItems()}
+else if(cat=="Breakers"){$("breakerFolders").classList.remove("hide");$("itemList").innerHTML="";$("itemList").classList.add("hide");$("addBtn").classList.remove("hide");renderForm();hideForm()}
 else{$("usedFolders").classList.add("hide");$("breakerFolders").classList.add("hide");$("addBtn").classList.remove("hide");renderForm();hideForm();renderItems()}}
 function openUsed(sub){go({v:"used",sub:sub})}
 function openUsedNow(sub){currentCat="Used";usedSub=sub;$("usedFolders").classList.add("hide");$("addBtn").classList.remove("hide");$("catTitle").innerText="Used "+sub;renderForm();hideForm();renderItems()}
