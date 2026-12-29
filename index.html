@@ -322,7 +322,7 @@ for(let x of (b.items||[])){let i=items.find(y=>y.id==x.id);if(i)await db.collec
 let c=customers.find(x=>x.id==cid);
 if(c&&b.remain)await db.collection("customers").doc(cid).update({balance:(c.balance||0)-b.remain});
 await db.collection("bills").doc(bid).delete();
-alert("بل حذف ہو گیا");setTimeout()=>hisab(cid),500)}
+alert("بل حذف ہو گیا");setTimeout(()=>hisab(cid),500)}
 async function deletePayment(pid,cid){if(!isAdmin)return;
 if(!confirm("یہ وصولی حذف کر دوں؟ پیسے کھاتے میں واپس جمع ہو جائیں گے"))return;
 let doc=await db.collection("payments").doc(pid).get();if(!doc.exists)return;let p=doc.data();
