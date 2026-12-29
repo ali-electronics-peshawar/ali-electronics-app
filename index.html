@@ -252,7 +252,8 @@ async function addBreaker(){if(!$("brcompany").value)return alert("کمپنی ک
 let photo=await photoData($("brphoto").files[0]);
 await db.collection("items").add({name:"Breaker "+$("brcompany").value+" "+$("bramp").value+(sel.brpole?" "+sel.brpole:""),cat:"Breakers",breakerType:"Breaker",company:$("brcompany").value,amp:$("bramp").value,pole:sel.brpole||"",sell:+$("brsell").value||0,warranty:$("brwarranty").value,photo,qty:999});
 alert("بریکـر شامل ہو گیا");renderForm();hideForm()}
-if(usedSub=="UPS"){if(!$("uwatt2").value)return alert("واٹ لکھو");if(!sel.uvolt2)return alert("12 وولٹ یا 24 وولٹ چنو");if(!sel.uwire2)return alert("سلور یا تانبا چنو");
+async function addUsed(){
+if(usedSub=="UPS"){
 let photo=await photoData($("uphoto2").files[0]);
 await db.collection("items").add({name:"Used UPS "+$("uwatt2").value+" "+sel.uvolt2,cat:"Used",usedType:"UPS",watt:$("uwatt2").value,volt:sel.uvolt2,wire:sel.uwire2,sell:+$("usell2").value||0,photo,qty:999})}
 else if(usedSub=="Inverter"){if(!$("ikw2").value)return alert("کلو واٹ لکھو");if(!sel.ibooster2)return alert("booster ہے یا نہیں چنو");
