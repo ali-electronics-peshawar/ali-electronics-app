@@ -48,8 +48,8 @@ const $=id=>document.getElementById(id),rs=n=>"Rs "+Number(n||0).toLocaleString(
 $("kstaff").value=localStorage.getItem("staffName")||"";
 auth.onAuthStateChanged(u=>{if(u){if(!loaded){loaded=true;load()}}else auth.signInAnonymously().catch(e=>alert("ڈیٹا نہیں کھل رہا۔ Firebase میں Anonymous لاگ اِن آن کرنا ہوگا"))});
 let navStack=[{v:"home"}],lastBack=0;
-history.pushState({v:"home"},"");
-function go(state){navStack.push(state);history.pushState(state,"");applyNav(state)}
+window.history.pushState({v:"home"},"");
+function go(state){navStack.push(state);window.history.pushState(state,"");applyNav(state)}
 function applyNav(s){
 if(s.v=="home"){currentCat="";usedSub="";breakerSub="";$("folders").classList.remove("hide");$("catView").classList.add("hide");["khata","stock","bill","khatam"].forEach(x=>$(x).classList.add("hide"));$("home").classList.remove("hide")}
 else if(s.v=="show"){$("home").classList.add("hide");["khata","stock","bill","khatam"].forEach(x=>$(x).classList.toggle("hide",x!=s.id));if(s.id=="stock"){currentCat="";usedSub="";breakerSub="";$("folders").classList.remove("hide");$("catView").classList.add("hide");renderFolders()}}
@@ -59,8 +59,8 @@ else if(s.v=="breaker"){openBreakerNow(s.sub)}
 window.scrollTo(0,0)}
 window.onpopstate=function(){
 if(navStack.length>1){navStack.pop();applyNav(navStack[navStack.length-1]);return}
-if(Date.now()-lastBack<2000){history.back();return}
-lastBack=Date.now();history.pushState({v:"home"},"");alert("ایپ بند کرنے کے لیے دوبارہ بیک دباؤ")};
+if(Date.now()-lastBack<2000){window.history.back();return}
+lastBack=Date.now();window.history.pushState({v:"home"},"");alert("ایپ بند کرنے کے لیے دوبارہ بیک دباؤ")};
 function show(id){go({v:"show",id:id})}
 function goHome(){go({v:"home"})}
 function load(){db.collection("customers").onSnapshot(s=>{customers=s.docs.map(d=>({id:d.id,...d.data()}));renderCustomers();$("bcustomer").innerHTML='<option value="">نقد گاہک</option>'+customers.map(c=>`<option value="${c.id}">${c.name} - ${c.phone}</option>`).join("")});
