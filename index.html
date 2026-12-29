@@ -28,7 +28,8 @@ body:not(.admin) button[onclick*="deleteItem"],body:not(.admin) button[onclick*=
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>window.onerror=(m,s,l)=>alert(m+" line "+l)
+<script>window.onerror=(m,s,l)=>alert(m+" line "+l)</script>
+<script>
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 firebase.initializeApp({apiKey:"AIzaSyA_FSAWkMaSTtpvZSdWWe_f-RYL0WYknyQ",authDomain:"ali-electronics-4e4ad.firebaseapp.com",projectId:"ali-electronics-4e4ad",storageBucket:"ali-electronics-4e4ad.firebasestorage.app",messagingSenderId:"1057796918487",appId:"1:1057796918487:web:df461ffa0807d2643cf492"});
 const auth=firebase.auth(),db=firebase.firestore();let customers=[],items=[],cart=[],lastBill="",khatamItems=[],bills=[],currentCat="",usedSub="",breakerSub="",sel={},loaded=false;
