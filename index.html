@@ -243,7 +243,7 @@ enhancePhotos()}
 function openCat(cat){go({v:"cat",cat:cat})}
 function openCatNow(cat){currentCat=cat;usedSub="";breakerSub="";$("folders").classList.add("hide");$("catView").classList.remove("hide");$("catTitle").innerText=cat;
 if(cat=="Used"){$("usedFolders").classList.remove("hide");$("breakerFolders").classList.add("hide");$("addBtn").classList.add("hide");$("itemForm").classList.add("hide");$("items").innerHTML="";renderUsedFolders()}
-else if(cat=="Breakers"){$("breakerFolders").classList.remove("hide");$("itemList").innerHTML="";$("itemList").classList.add("hide");$("addBtn").classList.remove("hide");renderForm();hideForm()}
+else if(cat=="Breakers"){$("breakerFolders").classList.remove("hide");$("items").innerHTML="";$("addBtn").classList.remove("hide");renderForm();hideForm()}
 else{$("usedFolders").classList.add("hide");$("breakerFolders").classList.add("hide");$("addBtn").classList.remove("hide");renderForm();hideForm();renderItems()}}
 function openUsed(sub){go({v:"used",sub:sub})}
 function openUsedNow(sub){currentCat="Used";usedSub=sub;$("usedFolders").classList.add("hide");$("addBtn").classList.remove("hide");$("catTitle").innerText="Used "+sub;renderForm();hideForm();renderItems()}
