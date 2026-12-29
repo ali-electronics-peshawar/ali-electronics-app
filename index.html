@@ -96,6 +96,8 @@ function opts3(key,a,b,c){return optsN(key,[a,b,c])}
 function optsN(key,arr){return `<div class="${arr.length>3?"opts6":"opts"}">`+arr.map(v=>`<button type="button" onclick="pickOpt('${key}','${v}',this)"><bdi>${v}</bdi></button>`).join("")+`</div>`}
 function pickOpt(key,val,btn){sel[key]=val;[...btn.parentNode.children].forEach(x=>x.classList.remove("on"));btn.classList.add("on");
 if(key=="cmake"){$("csourceBox").classList.toggle("hide",val!="لوکل");if(val!="لوکل")sel.csource=""}
+if(key=="umake2"){$("uwireBox2").classList.toggle("hide",val!="لوکل");if(val!="لوکل")sel.uwire2=""}
+if(key=="cmake2"){$("cwireBox2").classList.toggle("hide",val!="لوکل");if(val!="لوکل")sel.cwire2=""}
 if(key=="ledType"){$("ledBox").classList.remove("hide");$("ledAddBtn").innerText=val+" LED شامل کرو"}
 if(key=="camBrand"){$("camBox").classList.remove("hide");$("camMpBox").innerHTML=val=="Imou"?`<div class="lbl">3. میگا پکسل کتنی ہے؟</div><input id="cammp" placeholder="میگا پکسل خود لکھو">`:`<div class="lbl">3. میگا پکسل کتنی ہے؟</div>${optsN("cammp",["2 میگا پکسل","5 میگا پکسل","10 میگا پکسل"])}`;enhancePhotos()}
 if(key=="cableType"){$("cableBox").classList.remove("hide");
@@ -144,9 +146,10 @@ enhancePhotos();return}else if(currentCat=="Used"){
 if(usedSub=="UPS"){$("itemForm").innerHTML=`<h3>نیا Used UPS</h3>
 <div class="lbl">1. UPS کتنے واٹ کا ہے؟</div><input id="uwatt2" placeholder="واٹ خود لکھو، جیسے 1000 واٹ">
 <div class="lbl">2. یہ UPS کتنے وولٹ کا ہے؟</div>${opts("uvolt2","12 وولٹ","24 وولٹ")}
-<div class="lbl">3. یہ UPS سلور کا ہے یا تانبے کا ہے؟</div>${opts("uwire2","سلور","تانبا")}
-<div class="lbl">4. قیمت کیا ہے؟</div><input id="usell2" type="number" placeholder="کتنے میں بیچیں گے">
-<div class="lbl">5. ایک تصویر</div><input id="uphoto2" type="file" accept="image/*">
+<div class="lbl">3. یہ UPS چائنا ہے یا لوکل؟</div>${opts("umake2","چائنا","لوکل")}
+<div id="uwireBox2" class="hide"><div class="lbl">4. یہ UPS سلور کا ہے یا تانبے کا ہے؟</div>${opts("uwire2","سلور","تانبا")}</div>
+<div class="lbl">5. قیمت کیا ہے؟</div><input id="usell2" type="number" placeholder="کتنے میں بیچیں گے">
+<div class="lbl">6. ایک تصویر</div><input id="uphoto2" type="file" accept="image/*">
 <button onclick="addUsed()">Used UPS شامل کرو</button>`}
 else if(usedSub=="Inverter"){$("itemForm").innerHTML=`<h3>نیا Used Inverter</h3>
 <div class="lbl">1. Inverter کتنے کلو واٹ کی ہے؟</div><input id="ikw2" placeholder="کلو واٹ خود لکھو، جیسے 5 کلو واٹ">
@@ -157,8 +160,10 @@ else if(usedSub=="Inverter"){$("itemForm").innerHTML=`<h3>نیا Used Inverter</
 <button onclick="addUsed()">Used Inverter شامل کرو</button>`}
 else if(usedSub=="Charger"){$("itemForm").innerHTML=`<h3>نیا Used Charger</h3>
 <div class="lbl">1. کتنے ایمپیئر کا ہے؟</div><input id="camp2" placeholder="ایمپیئر خود لکھو، جیسے 20 ایمپیئر">
-<div class="lbl">2. قیمت کیا ہے؟</div><input id="csell2" type="number" placeholder="کتنے میں بیچیں گے">
-<div class="lbl">3. ایک تصویر</div><input id="cphoto2" type="file" accept="image/*">
+<div class="lbl">2. یہ Charger چائنا ہے یا لوکل؟</div>${opts("cmake2","چائنا","لوکل")}
+<div id="cwireBox2" class="hide"><div class="lbl">3. یہ Charger سلور کا ہے یا تانبے کا ہے؟</div>${opts("cwire2","سلور","تانبا")}</div>
+<div class="lbl">4. قیمت کیا ہے؟</div><input id="csell2" type="number" placeholder="کتنے میں بیچیں گے">
+<div class="lbl">5. ایک تصویر</div><input id="cphoto2" type="file" accept="image/*">
 <button onclick="addUsed()">Used Charger شامل کرو</button>`}
 else if(usedSub=="Stabilizer"){$("itemForm").innerHTML=`<h3>نیا Used Stabilizer</h3>
 <div class="lbl">1. کتنے واٹ کا ہے؟</div><input id="swatt2" placeholder="واٹ خود لکھو، جیسے 3000 واٹ">
@@ -358,14 +363,14 @@ let photo=await photoData($("brphoto").files[0]);
 await db.collection("items").add({name:breakerSub+" "+$("brcompany").value+" "+$("bramp").value+(sel.brpole?" "+sel.brpole:""),cat:"Breakers",breakerType:breakerSub,company:$("brcompany").value,amp:$("bramp").value,pole:sel.brpole||"",sell:+$("brsell").value||0,warranty:$("brwarranty")?$("brwarranty").value:"",photo,qty:999});
 alert(breakerSub+" شامل ہو گیا");renderForm();hideForm()}
 async function addUsed(){
-if(usedSub=="UPS"){let photo=await photoData($("uphoto2").files[0]);
-await db.collection("items").add({name:"Used UPS "+$("uwatt2").value+" "+(sel.uvolt2||""),cat:"Used",usedType:"UPS",watt:$("uwatt2").value,volt:sel.uvolt2,wire:sel.uwire2,sell:+$("usell2").value||0,photo,qty:999})}
+if(usedSub=="UPS"){if(!sel.umake2)return alert("چائنا یا لوکل چنو");if(sel.umake2=="لوکل"&&!sel.uwire2)return alert("سلور یا تانبا چنو");let photo=await photoData($("uphoto2").files[0]);
+await db.collection("items").add({name:"Used UPS "+$("uwatt2").value+" "+(sel.uvolt2||"")+" "+sel.umake2+(sel.uwire2?" "+sel.uwire2:""),cat:"Used",usedType:"UPS",watt:$("uwatt2").value,volt:sel.uvolt2,make:sel.umake2,wire:sel.uwire2||"",sell:+$("usell2").value||0,photo,qty:999})}
 else if(usedSub=="Inverter"){if(!$("ikw2").value)return alert("کلو واٹ لکھو");if(!sel.ibooster2)return alert("booster ہے یا نہیں چنو");
 let photo=await photoData($("iphoto2").files[0]);
 await db.collection("items").add({name:"Used Inverter "+$("ikw2").value,cat:"Used",usedType:"Inverter",kw:$("ikw2").value,solar:$("isolar2").value,booster:sel.ibooster2,sell:+$("isell2").value||0,photo,qty:999})}
-else if(usedSub=="Charger"){if(!$("camp2").value)return alert("ایمپیئر لکھو");
+else if(usedSub=="Charger"){if(!$("camp2").value)return alert("ایمپیئر لکھو");if(!sel.cmake2)return alert("چائنا یا لوکل چنو");if(sel.cmake2=="لوکل"&&!sel.cwire2)return alert("سلور یا تانبا چنو");
 let photo=await photoData($("cphoto2").files[0]);
-await db.collection("items").add({name:"Used Charger "+$("camp2").value,cat:"Used",usedType:"Charger",amp:$("camp2").value,sell:+$("csell2").value||0,photo,qty:999})}
+await db.collection("items").add({name:"Used Charger "+$("camp2").value+" "+sel.cmake2+(sel.cwire2?" "+sel.cwire2:""),cat:"Used",usedType:"Charger",amp:$("camp2").value,make:sel.cmake2,wire:sel.cwire2||"",sell:+$("csell2").value||0,photo,qty:999})}
 else if(usedSub=="Stabilizer"){if(!$("swatt2").value)return alert("واٹ لکھو");
 let photo=await photoData($("sphoto2").files[0]);
 await db.collection("items").add({name:"Used Stabilizer "+$("swatt2").value,cat:"Used",usedType:"Stabilizer",watt:$("swatt2").value,sell:+$("ssell2").value||0,photo,qty:999})}
@@ -468,7 +473,7 @@ return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div cla
 <div class="detail" id="d-${i.id}">${line("قسم",i.igbtType)}${line("کمپنی",i.company)}${line("ایمپیئر",i.amp)}${line("Fresh/Used",i.cond)}<div>قیمت: ${rs(i.sell)}</div><div class="photos">${ph}</div><div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
 function othersCard(i){return simpleCard(i,"")}
 function breakerCard(i){return simpleCard(i,line("قسم",i.breakerType)+line("کمپنی",i.company)+line("ایمپیئر",i.amp)+line("سنگل/ڈبل",i.pole))}
-function usedCard(i){return simpleCard(i,line("واٹ",i.watt)+line("وولٹ",i.volt)+line("سلور/تانبا",i.wire)+line("کلو واٹ",i.kw)+line("سولر سپورٹ",i.solar)+line("booster",i.booster)+line("ایمپیئر",i.amp)+line("چیز کا نام",i.oname))}
+function usedCard(i){return simpleCard(i,line("واٹ",i.watt)+line("وولٹ",i.volt)+line("چائنا/لوکل",i.make)+line("سلور/تانبا",i.wire)+line("کلو واٹ",i.kw)+line("سولر سپورٹ",i.solar)+line("booster",i.booster)+line("ایمپیئر",i.amp)+line("چیز کا نام",i.oname))}
 function acCard(i){let p=i.photos||{};let ph=[["wire","Wire"],["bundle","پورا بنڈل"]].filter(x=>p[x[0]]).map(x=>`<figure><img src="${p[x[0]]}"><figcaption>${x[1]}</figcaption></figure>`).join("");
 return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row"><b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>فی گز: <b>${rs(i.sell)}</b></div></div>
 <div class="detail" id="d-${i.id}">${line("گیج",i.gauge)}${line("فل گیج/عام گیج",i.gaugeType)}${line("سلور/کاپر",i.awire)}${line("کمپنی",i.company)}<div>فی گز قیمت: ${rs(i.sell)}</div><div class="photos">${ph}</div><div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
@@ -504,12 +509,12 @@ let sell=prompt("قیمت کیا ہے؟",i.sell);if(sell===null)return;let warra
 if(i.breakerType!="Changeover"){warranty=prompt("وارنٹی کتنی ہے؟",warranty);if(warranty===null)return}
 await db.collection("items").doc(id).update({name:i.breakerType+" "+company+" "+amp+(pole?" "+pole:""),company,amp,pole,sell:+sell||0,warranty});alert("ٹھیک ہو گیا");return}
 if(i.cat=="Used"){
-if(i.usedType=="UPS"){let watt=prompt("UPS کتنے واٹ کا ہے؟",i.watt||"");if(watt===null)return;let volt=prompt("کتنے وولٹ کا ہے؟ 12 وولٹ / 24 وولٹ",i.volt||"");if(volt===null)return;let wire=prompt("سلور یا تانبا؟",i.wire||"");if(wire===null)return;let sell=prompt("قیمت",i.sell);if(sell===null)return;
-await db.collection("items").doc(id).update({name:"Used UPS "+watt+" "+volt,watt,volt,wire,sell:+sell||0});alert("ٹھیک ہو گیا");return}
+if(i.usedType=="UPS"){let watt=prompt("UPS کتنے واٹ کا ہے؟",i.watt||"");if(watt===null)return;let volt=prompt("کتنے وولٹ کا ہے؟ 12 وولٹ / 24 وولٹ",i.volt||"");if(volt===null)return;let make=prompt("چائنا یا لوکل؟",i.make||"");if(make===null)return;let wire="";if(make=="لوکل"){wire=prompt("سلور یا تانبا؟",i.wire||"");if(wire===null)return}let sell=prompt("قیمت",i.sell);if(sell===null)return;
+await db.collection("items").doc(id).update({name:"Used UPS "+watt+" "+volt+" "+make+(wire?" "+wire:""),watt,volt,make,wire,sell:+sell||0});alert("ٹھیک ہو گیا");return}
 if(i.usedType=="Inverter"){let kw=prompt("Inverter کتنے کلو واٹ کی ہے؟",i.kw||"");if(kw===null)return;let solar=prompt("کتنے سولر سے کتنے سولر تک سپورٹ کرے گی؟",i.solar||"");if(solar===null)return;let booster=prompt("booster ہے؟ ہاں / نہیں",i.booster||"");if(booster===null)return;let sell=prompt("قیمت",i.sell);if(sell===null)return;
 await db.collection("items").doc(id).update({name:"Used Inverter "+kw,kw,solar,booster,sell:+sell||0});alert("ٹھیک ہو گیا");return}
-if(i.usedType=="Charger"){let amp=prompt("کتنے ایمپیئر کا ہے؟",i.amp||"");if(amp===null)return;let sell=prompt("قیمت",i.sell);if(sell===null)return;
-await db.collection("items").doc(id).update({name:"Used Charger "+amp,amp,sell:+sell||0});alert("ٹھیک ہو گیا");return}
+if(i.usedType=="Charger"){let amp=prompt("کتنے ایمپیئر کا ہے؟",i.amp||"");if(amp===null)return;let make=prompt("چائنا یا لوکل؟",i.make||"");if(make===null)return;let wire="";if(make=="لوکل"){wire=prompt("سلور یا تانبا؟",i.wire||"");if(wire===null)return}let sell=prompt("قیمت",i.sell);if(sell===null)return;
+await db.collection("items").doc(id).update({name:"Used Charger "+amp+" "+make+(wire?" "+wire:""),amp,make,wire,sell:+sell||0});alert("ٹھیک ہو گیا");return}
 if(i.usedType=="Stabilizer"){let watt=prompt("کتنے واٹ کا ہے؟",i.watt||"");if(watt===null)return;let sell=prompt("قیمت",i.sell);if(sell===null)return;
 await db.collection("items").doc(id).update({name:"Used Stabilizer "+watt,watt,sell:+sell||0});alert("ٹھیک ہو گیا");return}
 let oname=prompt("چیز کا نام کیا ہے؟",i.oname||"");if(oname===null)return;let sell=prompt("قیمت",i.sell);if(sell===null)return;
