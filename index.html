@@ -4,7 +4,7 @@
 body:not(.admin) #newCustomer,body:not(.admin) #billForm{display:none!important}
 body:not(.admin) button[onclick*="deleteItem"],body:not(.admin) button[onclick*="editItem"],body:not(.admin) button[onclick*="deleteKhatam"],body:not(.admin) button[onclick*="receive("],body:not(.admin) button[onclick*="fixBalance"],body:not(.admin) button[onclick*="deleteCustomer"],body:not(.admin) button[onclick*="deleteBill"],body:not(.admin) button[onclick*="deletePayment"]{display:none!important}
 </style></head><body>
-<h2 id="title" onclick="tapTitle()">Ali Electronics</h2>
+<h2 id="title" onclick="tapTitle()">Ali Electronics</h2><input id="stockSearch" placeholder="🔍 اسٹاک تلاش کریں" oninput="searchStock()" style="width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box"><div id="searchResults"></div>
 <div id="home" class="folders">
 <div class="folder" onclick="show('khatam')"><span class="icon">⚠️</span>ختم شدہ سامان<br><small id="khatamCount"></small></div>
 <div class="folder" onclick="show('stock')"><span class="icon">📦</span>اسٹاک</div>
@@ -64,6 +64,7 @@ if(Date.now()-lastBack<2000){window.history.back();return}
 lastBack=Date.now();window.history.pushState({v:"home"},"");alert("ایپ بند کرنے کے لیے دوبارہ بیک دباؤ")};
 function show(id){go({v:"show",id:id})}
 function goHome(){go({v:"home"})}
+  function searchStock(){let q=document.getElementById('stockSearch').value.trim().toLowerCase();let box=document.getElementById('searchResults');if(!q){box.innerHTML='';return}let r=items.filter(i=>((i.name||'')+' '+(i.cat||'')+' '+(i.amp||'')+' '+(i.brand||'')).toLowerCase().includes(q));box.innerHTML=r.length?r.map(i=>`<div style="background:#fff;padding:10px;margin:6px 0;border-radius:10px">${i.img?`<img src="${i.img}" style="width:50px;height:50px;object-fit:cover;border-radius:8px;vertical-align:middle"> `:''}<b>${i.name||''}</b> ${i.amp||''}<br><small>${i.cat||''} | تعداد: ${i.qty??''} | Rs ${i.price??''}</small></div>`).join(''):'<p>کچھ نہیں ملا</p>'}
 function load(){db.collection("customers").onSnapshot(s=>{customers=s.docs.map(d=>({id:d.id,...d.data()}));renderCustomers();$("bcustomer").innerHTML='<option value="">نقد گاہک</option>'+customers.map(c=>`<option value="${c.id}">${c.name} - ${c.phone}</option>`).join("")});
 db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderFolders();renderUsedFolders();renderBreakerFolders();renderItems();renderItemPick()});
 db.collection("bills").onSnapshot(s=>{bills=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.date)-new Date(a.date));renderBills()});
