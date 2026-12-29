@@ -11,26 +11,27 @@ body:not(.admin) button[onclick*="deleteItem"],body:not(.admin) button[onclick*=
 <div class="folder" onclick="show('bill')"><span class="icon">🧾</span>بل</div>
 <div class="folder" onclick="show('khata')"><span class="icon">📒</span>کھاتہ</div>
 </div>
-<div id="khata" class="hide"><div class="backbar"><button onclick="goHome()">⬅</button><h3>کھاتہ</h3></div><div class="card" id="newCustomer"><h3>نیا گاہک</h3><input id="cname" placeholder="نام"><input id="cphone" placeholder="موبائل نمبر"><input id="carea" placeholder="علاقہ"><button onclick="addCustomer()">گاہک شامل کرو</button></div>
+<div id="khata" class="hide"><div class="backbar"><h3>کھاتہ</h3></div><div class="card" id="newCustomer"><h3>نیا گاہک</h3><input id="cname" placeholder="نام"><input id="cphone" placeholder="موبائل نمبر"><input id="carea" placeholder="علاقہ"><button onclick="addCustomer()">گاہک شامل کرو</button></div>
 <input id="search" placeholder="گاہک تلاش کرو" oninput="renderCustomers()"><div id="customers"></div></div>
-<div id="stock" class="hide"><div class="backbar"><button onclick="goHome()">⬅</button><h3>اسٹاک</h3></div>
+<div id="stock" class="hide"><div class="backbar"><h3>اسٹاک</h3></div>
 <div id="folders" class="folders"></div>
-<div id="catView" class="hide"><button class="blue" onclick="backStock()">⬅</button><h3 id="catTitle" style="text-align:center"></h3>
+<div id="catView" class="hide"><h3 id="catTitle" style="text-align:center"></h3>
 <div id="usedFolders" class="folders hide"></div>
+<div id="breakerFolders" class="folders hide"></div>
 <button id="addBtn" onclick="toggleForm()"></button>
 <div class="card hide" id="itemForm"></div><div id="items"></div></div>
 </div>
-<div id="bill" class="hide"><div class="backbar"><button onclick="goHome()">⬅</button><h3>بل</h3></div><div class="card" id="billForm"><h3>نیا بل</h3><select id="bcustomer"></select><input id="bsearch" placeholder="سامان تلاش کرو" oninput="pickClear()"><div id="itemPick"></div><input id="bitem" type="hidden"><input id="bqty" type="number" value="1" placeholder="تعداد / گز"><button class="blue" onclick="addToBill()">بل میں شامل کرو</button><div id="billItems"></div>
+<div id="bill" class="hide"><div class="backbar"><h3>بل</h3></div><div class="card" id="billForm"><h3>نیا بل</h3><select id="bcustomer"></select><input id="bsearch" placeholder="سامان تلاش کرو" oninput="pickClear()"><div id="itemPick"></div><input id="bitem" type="hidden"><input id="bqty" type="number" value="1" placeholder="تعداد / گز"><button class="blue" onclick="addToBill()">بل میں شامل کرو</button><div id="billItems"></div>
 <input id="discount" type="number" placeholder="رعایت"><input id="cash" type="number" placeholder="نقد"><input id="easypaisa" type="number" placeholder="ایزی پیسہ"><input id="bank" type="number" placeholder="بینک">
 <div id="billTotal"></div><button onclick="saveBill()">بل محفوظ کرو</button><button class="blue" onclick="sendWhatsApp()">WhatsApp پر بھیجو</button><button class="red" onclick="newBill()">نیا بل</button></div><div id="billList"></div></div>
-<div id="khatam" class="hide"><div class="backbar"><button onclick="goHome()">⬅</button><h3>ختم شدہ سامان</h3></div><div class="card"><h3>ختم شدہ سامان بتاؤ</h3><input id="kstaff" placeholder="تمہارا نام"><input id="kname" placeholder="سامان کا نام"><input id="knote" placeholder="نوٹ، جیسے بالکل ختم / صرف 2 رہ گئے"><input id="kqty" type="number" placeholder="کتنے پیس لانے ہیں"><input id="kphoto" type="file" accept="image/*"><button class="red" onclick="addKhatam()">بھیج دو</button></div><div id="khatamList"></div></div>
+<div id="khatam" class="hide"><div class="backbar"><h3>ختم شدہ سامان</h3></div><div class="card"><h3>ختم شدہ سامان بتاؤ</h3><input id="kstaff" placeholder="تمہارا نام"><input id="kname" placeholder="سامان کا نام"><input id="knote" placeholder="نوٹ، جیسے بالکل ختم / صرف 2 رہ گئے"><input id="kqty" type="number" placeholder="کتنے پیس لانے ہیں"><input id="kphoto" type="file" accept="image/*"><button class="red" onclick="addKhatam()">بھیج دو</button></div><div id="khatamList"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 firebase.initializeApp({apiKey:"AIzaSyA_FSAWkMaSTtpvZSdWWe_f-RYL0WYknyQ",authDomain:"ali-electronics-4e4ad.firebaseapp.com",projectId:"ali-electronics-4e4ad",storageBucket:"ali-electronics-4e4ad.firebasestorage.app",messagingSenderId:"1057796918487",appId:"1:1057796918487:web:df461ffa0807d2643cf492"});
-const auth=firebase.auth(),db=firebase.firestore();let customers=[],items=[],cart=[],lastBill="",khatamItems=[],bills=[],currentCat="",usedSub="",sel={},loaded=false;
+const auth=firebase.auth(),db=firebase.firestore();let customers=[],items=[],cart=[],lastBill="",khatamItems=[],bills=[],currentCat="",usedSub="",breakerSub="",sel={},loaded=false;
 const ADMIN_PIN="7707240";let isAdmin=localStorage.getItem("isAdmin")=="1",taps=0,tapTimer=null;
 function applyAdmin(){document.body.classList.toggle("admin",isAdmin)}
 applyAdmin();
@@ -38,23 +39,38 @@ function tapTitle(){taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0
 if(isAdmin){if(confirm("اس موبائل سے مالک والی اجازت ختم کر دوں؟")){isAdmin=false;localStorage.removeItem("isAdmin");applyAdmin();alert("اجازت ختم ہو گئی")}return}
 let p=prompt("خفیہ PIN لکھو");if(p===null)return;
 if(p==ADMIN_PIN){isAdmin=true;localStorage.setItem("isAdmin","1");applyAdmin();alert("مالک والی اجازت مل گئی")}else alert("PIN غلط ہے")}
-  const CATS=[["Inverter","⚡"],["UPS","🔋"],["Stabilizer","📟"],["Charger","🔌"],["IGBT","🔲"],["Wire","🧵"],["Used","♻️"],["Others","📦"]];
+const CATS=[["Inverter","⚡"],["UPS","🔋"],["Stabilizer","📟"],["Charger","🔌"],["IGBT","🔲"],["Wire","🧵"],["Breakers","🛡️"],["Used","♻️"],["Others","📦"]];
 const USED=[["UPS","🔋"],["Inverter","⚡"],["Charger","🔌"],["Stabilizer","📟"],["Others","📦"]];
+const BREAKERS=[["AC Breaker","⚡"],["DC Breaker","🔋"],["Protector","🛡️"]];
 db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e));
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 const $=id=>document.getElementById(id),rs=n=>"Rs "+Number(n||0).toLocaleString();
 $("kstaff").value=localStorage.getItem("staffName")||"";
 auth.onAuthStateChanged(u=>{if(u){if(!loaded){loaded=true;load()}}else auth.signInAnonymously().catch(e=>alert("ڈیٹا نہیں کھل رہا۔ Firebase میں Anonymous لاگ اِن آن کرنا ہوگا"))});
-function show(id){$("home").classList.add("hide");["khata","stock","bill","khatam"].forEach(x=>$(x).classList.toggle("hide",x!=id));window.scrollTo(0,0)}
-function goHome(){["khata","stock","bill","khatam"].forEach(x=>$(x).classList.add("hide"));$("home").classList.remove("hide");window.scrollTo(0,0)}
+let navStack=[{v:"home"}],lastBack=0;
+history.pushState({v:"home"},"");
+function go(state){navStack.push(state);history.pushState(state,"");applyNav(state)}
+function applyNav(s){
+if(s.v=="home"){currentCat="";usedSub="";breakerSub="";$("folders").classList.remove("hide");$("catView").classList.add("hide");["khata","stock","bill","khatam"].forEach(x=>$(x).classList.add("hide"));$("home").classList.remove("hide")}
+else if(s.v=="show"){$("home").classList.add("hide");["khata","stock","bill","khatam"].forEach(x=>$(x).classList.toggle("hide",x!=s.id));if(s.id=="stock"){currentCat="";usedSub="";breakerSub="";$("folders").classList.remove("hide");$("catView").classList.add("hide");renderFolders()}}
+else if(s.v=="cat"){openCatNow(s.cat)}
+else if(s.v=="used"){openUsedNow(s.sub)}
+else if(s.v=="breaker"){openBreakerNow(s.sub)}
+window.scrollTo(0,0)}
+window.onpopstate=function(){
+if(navStack.length>1){navStack.pop();applyNav(navStack[navStack.length-1]);return}
+if(Date.now()-lastBack<2000){history.back();return}
+lastBack=Date.now();history.pushState({v:"home"},"");alert("ایپ بند کرنے کے لیے دوبارہ بیک دباؤ")};
+function show(id){go({v:"show",id:id})}
+function goHome(){go({v:"home"})}
 function load(){db.collection("customers").onSnapshot(s=>{customers=s.docs.map(d=>({id:d.id,...d.data()}));renderCustomers();$("bcustomer").innerHTML='<option value="">نقد گاہک</option>'+customers.map(c=>`<option value="${c.id}">${c.name} - ${c.phone}</option>`).join("")});
-db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderFolders();renderUsedFolders();renderItems();renderItemPick()});
+db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderFolders();renderUsedFolders();renderBreakerFolders();renderItems();renderItemPick()});
 db.collection("bills").onSnapshot(s=>{bills=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.date)-new Date(a.date));renderBills()});
 db.collection("khatam").onSnapshot(s=>{khatamItems=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.date)-new Date(a.date));renderKhatam()})}
 function renderBills(){$("billList").innerHTML="<h3>پرانے بل</h3>"+(bills.slice(0,50).map(b=>{let c=customers.find(x=>x.id==b.customerId);let lines=(b.items||[]).map(x=>`${x.name} x ${x.qty} = ${rs(x.price*x.qty)}`).join("<br>");return `<div class="card"><div class="row"><b>🧾 ${c?c.name:"نقد گاہک"}</b><span>${new Date(b.date).toLocaleDateString()}</span></div>${lines}<br><b>کل: ${rs(b.total)}</b> | ادا: ${rs(b.paid)}<br><span class="bal">باقی: ${rs(b.remain)}</span></div>`}).join("")||'<div class="card">ابھی کوئی بل نہیں</div>')}
 function inCat(i,cat){return cat=="Wire"?(i.cat=="Wire"||i.cat=="DC Wire"):i.cat==cat}
 function isWire(i){return i.cat=="Wire"||i.cat=="DC Wire"}
-function displayCat(){return currentCat=="Used"?"Used "+usedSub:currentCat}
+function displayCat(){return currentCat=="Used"?"Used "+usedSub:currentCat=="Breakers"?breakerSub:currentCat}
 function enhancePhotos(){document.querySelectorAll('input[type=file]').forEach(inp=>{if(inp.dataset.done)return;inp.dataset.done=1;inp.style.display="none";
 let box=document.createElement("div");box.className="phbtns";
 let cam=document.createElement("button");cam.type="button";cam.innerText="📷 کیمرہ";
@@ -66,7 +82,7 @@ inp.onchange=()=>{ok.innerText=inp.files[0]?"✓ تصویر لگ گئی":""};
 box.append(cam,gal);inp.after(box);box.after(ok)})}
 function renderFolders(){$("folders").innerHTML=CATS.map(c=>`<div class="folder" onclick="openCat('${c[0]}')"><span class="icon">${c[1]}</span>${c[0]}<br><small>${items.filter(i=>inCat(i,c[0])).length} سامان</small></div>`).join("")}
 function renderUsedFolders(){$("usedFolders").innerHTML=USED.map(c=>`<div class="folder" onclick="openUsed('${c[0]}')"><span class="icon">${c[1]}</span>${c[0]}<br><small>${items.filter(i=>i.cat=="Used"&&i.usedType==c[0]).length} سامان</small></div>`).join("")}
-function opts(key,a,b){return optsN(key,[a,b])}
+function renderBreakerFolders(){$("breakerFolders").innerHTML=BREAKERS.map(c=>`<div class="folder" onclick="openBreaker('${c[0]}')"><span class="icon">${c[1]}</span>${c[0]}<br><small>${items.filter(i=>i.cat=="Breakers"&&i.breakerType==c[0]).length} سامان</small></div>`).join("")}function opts(key,a,b){return optsN(key,[a,b])}
 function opts3(key,a,b,c){return optsN(key,[a,b,c])}
 function optsN(key,arr){return `<div class="${arr.length>3?"opts6":"opts"}">`+arr.map(v=>`<button type="button" onclick="pickOpt('${key}','${v}',this)"><bdi>${v}</bdi></button>`).join("")+`</div>`}
 function pickOpt(key,val,btn){sel[key]=val;[...btn.parentNode.children].forEach(x=>x.classList.remove("on"));btn.classList.add("on");if(key=="cmake"){$("csourceBox").classList.toggle("hide",val!="لوکل");if(val!="لوکل")sel.csource=""}}
@@ -81,7 +97,16 @@ function toggle(id){$("d-"+id).classList.toggle("open")}
 function toggleForm(){let f=$("itemForm");f.classList.toggle("hide");$("addBtn").innerText=f.classList.contains("hide")?"➕ نیا "+displayCat()+" شامل کرو":"✕ بند کرو"}
 function hideForm(){$("itemForm").classList.add("hide");$("addBtn").innerText="➕ نیا "+displayCat()+" شامل کرو"}
 function renderForm(){sel={};
-if(currentCat=="Used"){
+if(currentCat=="Breakers"){
+$("itemForm").innerHTML=`<h3>نیا ${breakerSub}</h3>
+<div class="lbl">1. کمپنی کا نام کیا ہے؟</div><input id="brcompany" placeholder="کمپنی کا نام لکھو">
+<div class="lbl">2. کتنے ایمپیئر کا ہے؟</div><input id="bramp" placeholder="جیسے 32 ایمپیئر">
+${breakerSub!="Protector"?`<div class="lbl">3. سنگل ہے یا ڈبل؟</div>${opts("brpole","سنگل","ڈبل")}`:""}
+<div class="lbl">${breakerSub!="Protector"?"4":"3"}. بیچنے کی قیمت</div><input id="brsell" type="number" placeholder="کتنے میں بیچیں گے">
+<div class="lbl">${breakerSub!="Protector"?"5":"4"}. وارنٹی کتنی ہے؟</div><input id="brwarranty" placeholder="جیسے 1 سال">
+<div class="lbl">${breakerSub!="Protector"?"6":"5"}. تصویر</div><input id="brphoto" type="file" accept="image/*">
+<button onclick="addBreaker()">${breakerSub} شامل کرو</button>`}
+else if(currentCat=="Used"){
 if(usedSub=="UPS"){$("itemForm").innerHTML=`<h3>نیا Used UPS</h3>
 <div class="lbl">1. UPS کتنے واٹ کا ہے؟</div><input id="uwatt2" placeholder="واٹ خود لکھو، جیسے 1000 واٹ">
 <div class="lbl">2. یہ UPS کتنے وولٹ کا ہے؟</div>${opts("uvolt2","12 وولٹ","24 وولٹ")}
@@ -213,13 +238,19 @@ else if(currentCat=="Others"){$("itemForm").innerHTML=`<h3>نیا Others</h3>
 <button onclick="addOthers()">شامل کرو</button>`}
 else{$("itemForm").innerHTML=`<h3>نیا سامان</h3><input id="iname" placeholder="سامان کا نام"><input id="iqty" type="number" placeholder="تعداد"><input id="ibuy" type="number" placeholder="خرید قیمت"><input id="isell" type="number" placeholder="فروخت قیمت"><input id="iphoto" type="file" accept="image/*"><button onclick="addItem()">سامان شامل کرو</button>`}
 enhancePhotos()}
-function openCat(cat){currentCat=cat;usedSub="";$("folders").classList.add("hide");$("catView").classList.remove("hide");$("catTitle").innerText=cat;
-if(cat=="Used"){$("usedFolders").classList.remove("hide");$("addBtn").classList.add("hide");$("itemForm").classList.add("hide");$("items").innerHTML="";renderUsedFolders()}
-else{$("usedFolders").classList.add("hide");$("addBtn").classList.remove("hide");renderForm();hideForm();renderItems()}}
-function openUsed(sub){usedSub=sub;$("usedFolders").classList.add("hide");$("addBtn").classList.remove("hide");$("catTitle").innerText="Used "+sub;renderForm();hideForm();renderItems()}
-function backStock(){if(currentCat=="Used"&&usedSub){usedSub="";$("catTitle").innerText="Used";$("usedFolders").classList.remove("hide");$("addBtn").classList.add("hide");$("itemForm").classList.add("hide");$("items").innerHTML="";renderUsedFolders();return}
-currentCat="";usedSub="";$("folders").classList.remove("hide");$("catView").classList.add("hide");renderFolders()}
-async function addUsed(){
+function openCat(cat){go({v:"cat",cat:cat})}
+function openCatNow(cat){currentCat=cat;usedSub="";breakerSub="";$("folders").classList.add("hide");$("catView").classList.remove("hide");$("catTitle").innerText=cat;
+if(cat=="Used"){$("usedFolders").classList.remove("hide");$("breakerFolders").classList.add("hide");$("addBtn").classList.add("hide");$("itemForm").classList.add("hide");$("items").innerHTML="";renderUsedFolders()}
+else if(cat=="Breakers"){$("breakerFolders").classList.remove("hide");$("usedFolders").classList.add("hide");$("addBtn").classList.add("hide");$("itemForm").classList.add("hide");$("items").innerHTML="";renderBreakerFolders()}
+else{$("usedFolders").classList.add("hide");$("breakerFolders").classList.add("hide");$("addBtn").classList.remove("hide");renderForm();hideForm();renderItems()}}
+function openUsed(sub){go({v:"used",sub:sub})}
+function openUsedNow(sub){currentCat="Used";usedSub=sub;$("usedFolders").classList.add("hide");$("addBtn").classList.remove("hide");$("catTitle").innerText="Used "+sub;renderForm();hideForm();renderItems()}
+function openBreaker(sub){go({v:"breaker",sub:sub})}
+function openBreakerNow(sub){currentCat="Breakers";breakerSub=sub;$("breakerFolders").classList.add("hide");$("addBtn").classList.remove("hide");$("catTitle").innerText=sub;renderForm();hideForm();renderItems()}
+async function addBreaker(){if(!$("brcompany").value)return alert("کمپنی کا نام لکھو");if(!$("bramp").value)return alert("ایمپیئر لکھو");if(breakerSub!="Protector"&&!sel.brpole)return alert("سنگل یا ڈبل چنو");
+let photo=await photoData($("brphoto").files[0]);
+await db.collection("items").add({name:breakerSub+" "+$("brcompany").value+" "+$("bramp").value+(sel.brpole?" "+sel.brpole:""),cat:"Breakers",breakerType:breakerSub,company:$("brcompany").value,amp:$("bramp").value,pole:sel.brpole||"",sell:+$("brsell").value||0,warranty:$("brwarranty").value,photo,qty:999});
+alert(breakerSub+" شامل ہو گیا");renderForm();hideForm()}async function addUsed(){
 if(usedSub=="UPS"){if(!$("uwatt2").value)return alert("واٹ لکھو");if(!sel.uvolt2)return alert("12 وولٹ یا 24 وولٹ چنو");if(!sel.uwire2)return alert("سلور یا تانبا چنو");
 let photo=await photoData($("uphoto2").files[0]);
 await db.collection("items").add({name:"Used UPS "+$("uwatt2").value+" "+sel.uvolt2,cat:"Used",usedType:"UPS",watt:$("uwatt2").value,volt:sel.uvolt2,wire:sel.uwire2,sell:+$("usell2").value||0,photo,qty:999})}
@@ -318,6 +349,8 @@ return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div cla
 <div class="detail" id="d-${i.id}">${line("قسم",i.igbtType)}${line("کمپنی",i.company)}${line("ایمپیئر",i.amp)}${line("Fresh/Used",i.cond)}<div>قیمت: ${rs(i.sell)}</div><div class="photos">${ph}</div><div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
 function othersCard(i){return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row">${i.photo?`<img src="${i.photo}">`:""}<b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>قیمت: <b>${rs(i.sell)}</b></div></div>
 <div class="detail" id="d-${i.id}"><div>قیمت: ${rs(i.sell)}</div>${i.photo?`<img class="bigimg" src="${i.photo}">`:""}<div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
+function breakerCard(i){return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row">${i.photo?`<img src="${i.photo}">`:""}<b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>قیمت: <b>${rs(i.sell)}</b>${i.warranty?` | وارنٹی: <bdi>${i.warranty}</bdi>`:""}</div></div>
+<div class="detail" id="d-${i.id}">${line("قسم",i.breakerType)}${line("کمپنی",i.company)}${line("ایمپیئر",i.amp)}${line("سنگل/ڈبل",i.pole)}<div>بیچنے کی قیمت: ${rs(i.sell)}</div>${line("وارنٹی",i.warranty)}${i.photo?`<img class="bigimg" src="${i.photo}">`:""}<div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
 function usedCard(i){return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row">${i.photo?`<img src="${i.photo}">`:""}<b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>قیمت: <b>${rs(i.sell)}</b></div></div>
 <div class="detail" id="d-${i.id}">${line("واٹ",i.watt)}${line("وولٹ",i.volt)}${line("سلور/تانبا",i.wire)}${line("کلو واٹ",i.kw)}${line("سولر سپورٹ",i.solar)}${line("booster",i.booster)}${line("ایمپیئر",i.amp)}${line("چیز کا نام",i.oname)}<div>قیمت: ${rs(i.sell)}</div>${i.photo?`<img class="bigimg" src="${i.photo}">`:""}<div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
 function acCard(i){let p=i.photos||{};let ph=[["wire","Wire"],["bundle","پورا بنڈل"]].filter(x=>p[x[0]]).map(x=>`<figure><img src="${p[x[0]]}"><figcaption>${x[1]}</figcaption></figure>`).join("");
@@ -328,8 +361,9 @@ return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div cla
 <div class="detail" id="d-${i.id}">${line("mm",i.mm)}${line("کمپنی",i.company)}${line("سنگل/ڈبل",i.dtype)}${line("کاپر/سلور",i.dwire)}<div>فی گز قیمت: ${rs(i.sell)}</div><div class="photos">${ph}</div><div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
 function genCard(i){return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row">${i.photo?`<img src="${i.photo}">`:""}<b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>فروخت: <b>${rs(i.sell)}</b> | موجود: ${i.qty}</div></div>
 <div class="detail" id="d-${i.id}">${line("موجود",i.qty)}<div>خرید: ${rs(i.buy)}</div><div>فروخت: ${rs(i.sell)}</div>${i.photo?`<img class="bigimg" src="${i.photo}">`:""}<div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
-function renderItems(){if(currentCat=="Used"&&!usedSub)return;$("items").innerHTML=items.filter(i=>currentCat=="Used"?(i.cat=="Used"&&i.usedType==usedSub):inCat(i,currentCat)).map(i=>i.cat=="Used"?usedCard(i):i.cat=="Inverter"?invCard(i):i.cat=="UPS"?upsCard(i):i.cat=="Stabilizer"?stabCard(i):i.cat=="Charger"?chargerCard(i):i.cat=="IGBT"?igbtCard(i):i.cat=="Others"?othersCard(i):isWire(i)?(i.wireType=="AC Wire"?acCard(i):dcCard(i)):genCard(i)).join("")||'<div class="card">اس فولڈر میں ابھی کوئی سامان نہیں</div>'}
-async function editItem(id){if(!isAdmin)return;let i=items.find(x=>x.id==id);
+function renderItems(){if(currentCat=="Used"&&!usedSub)return;if(currentCat=="Breakers"&&!breakerSub)return;$("items").innerHTML=items.filter(i=>currentCat=="Used"?(i.cat=="Used"&&i.usedType==usedSub):currentCat=="Breakers"?(i.cat=="Breakers"&&i.breakerType==breakerSub):inCat(i,currentCat)).map(i=>i.cat=="Used"?usedCard(i):i.cat=="Breakers"?breakerCard(i):i.cat=="Inverter"?invCard(i):i.cat=="UPS"?upsCard(i):i.cat=="Stabilizer"?stabCard(i):i.cat=="Charger"?chargerCard(i):i.cat=="IGBT"?igbtCard(i):i.cat=="Others"?othersCard(i):isWire(i)?(i.wireType=="AC Wire"?acCard(i):dcCard(i)):genCard(i)).join("")||'<div class="card">اس فولڈر میں ابھی کوئی سامان نہیں</div>'}async function editItem(id){if(!isAdmin)return;let i=items.find(x=>x.id==id);
+if(i.cat=="Breakers"){let company=prompt("کمپنی کا نام کیا ہے؟",i.company||"");if(company===null)return;let amp=prompt("کتنے ایمپیئر کا ہے؟",i.amp||"");if(amp===null)return;let pole=i.pole||"";if(i.breakerType!="Protector"){pole=prompt("سنگل یا ڈبل؟",pole);if(pole===null)return}let sell=prompt("بیچنے کی قیمت",i.sell);if(sell===null)return;let warranty=prompt("وارنٹی کتنی ہے؟",i.warranty||"");if(warranty===null)return;
+await db.collection("items").doc(id).update({name:i.breakerType+" "+company+" "+amp+(pole?" "+pole:""),company,amp,pole,sell:+sell||0,warranty});alert("ٹھیک ہو گیا");return}
 if(i.cat=="Used"){
 if(i.usedType=="UPS"){let watt=prompt("UPS کتنے واٹ کا ہے؟",i.watt||"");if(watt===null)return;let volt=prompt("کتنے وولٹ کا ہے؟ 12 وولٹ / 24 وولٹ",i.volt||"");if(volt===null)return;let wire=prompt("سلور یا تانبا؟",i.wire||"");if(wire===null)return;let sell=prompt("قیمت",i.sell);if(sell===null)return;
 await db.collection("items").doc(id).update({name:"Used UPS "+watt+" "+volt,watt,volt,wire,sell:+sell||0});alert("ٹھیک ہو گیا");return}
@@ -358,7 +392,7 @@ if(i.cat=="UPS"){let watt=prompt("کتنے واٹ کا ہے؟",i.watt||"");if(wa
 await db.collection("items").doc(id).update({name:"UPS "+watt+" "+volt+" "+make,watt,volt,wire,primary,secondary,circuit,moduleWatt,mosfet,ampere,bobin,body,make,sell:+sell||0,warranty});alert("ٹھیک ہو گیا");return}
 let name=prompt("سامان کا نام",i.name);if(name===null)return;let qty=prompt("تعداد",i.qty);if(qty===null)return;let buy=prompt("خرید قیمت",i.buy);if(buy===null)return;let sell=prompt("فروخت قیمت",i.sell);if(sell===null)return;await db.collection("items").doc(id).update({name,qty:+qty||0,buy:+buy||0,sell:+sell||0});alert("ٹھیک ہو گیا")}
 async function deleteItem(id){if(!isAdmin)return;let i=items.find(x=>x.id==id);if(!confirm(i.name+" کو اسٹاک سے حذف کر دوں؟"))return;await db.collection("items").doc(id).delete();alert("سامان حذف ہو گیا")}
-function renderItemPick(){let q=$("bsearch").value.trim().toLowerCase();if(!q){$("itemPick").innerHTML="";$("itemPick").style.display="none";return}$("itemPick").style.display="block";$("itemPick").innerHTML=items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>`<div class="pick ${i.id==$("bitem").value?"sel":""}" onclick="pickItem('${i.id}')"><span>${i.name}</span><b>${rs(i.sell)}${isWire(i)?" فی گز":""}${(i.cat=="UPS"||i.cat=="Inverter"||i.cat=="Charger"||i.cat=="Stabilizer"||i.cat=="IGBT"||i.cat=="Others"||i.cat=="Used"||isWire(i))?"":" · موجود "+i.qty}</b></div>`).join("")||'<div class="pick">کوئی سامان نہیں ملا</div>'}
+function renderItemPick(){let q=$("bsearch").value.trim().toLowerCase();if(!q){$("itemPick").innerHTML="";$("itemPick").style.display="none";return}$("itemPick").style.display="block";$("itemPick").innerHTML=items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>`<div class="pick ${i.id==$("bitem").value?"sel":""}" onclick="pickItem('${i.id}')"><span>${i.name}</span><b>${rs(i.sell)}${isWire(i)?" فی گز":""}${(i.cat=="UPS"||i.cat=="Inverter"||i.cat=="Charger"||i.cat=="Stabilizer"||i.cat=="IGBT"||i.cat=="Others"||i.cat=="Used"||i.cat=="Breakers"||isWire(i))?"":" · موجود "+i.qty}</b></div>`).join("")||'<div class="pick">کوئی سامان نہیں ملا</div>'}
 function pickClear(){$("bitem").value="";renderItemPick()}
 function pickItem(id){let i=items.find(x=>x.id==id);$("bitem").value=id;$("bsearch").value=i.name;$("itemPick").innerHTML="";$("itemPick").style.display="none"}
 function addToBill(){let i=items.find(x=>x.id==$("bitem").value);if(!i)return alert("پہلے لسٹ سے سامان چنو");cart.push({id:i.id,name:i.name+(isWire(i)?" (فی گز)":""),price:i.sell,qty:+$("bqty").value});renderBill()}
