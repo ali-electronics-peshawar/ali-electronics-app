@@ -302,11 +302,11 @@ alert("UPS شامل ہو گیا");renderForm();hideForm()}async function addKhat
 function renderKhatam(){$("khatamCount").innerText=khatamItems.length?khatamItems.length+" سامان":"";$("khatamList").innerHTML=khatamItems.map(k=>`<div class="card">${k.photo?`<img class="bigimg" src="${k.photo}">`:""}<div class="row"><b>${k.name}</b><span>${new Date(k.date).toLocaleDateString()}</span></div><div>${k.note||""}</div>${k.qty?`<div class="bal">لانے ہیں: ${k.qty} پیس</div>`:""}<div>بتانے والا: <b>${k.staff}</b></div><button class="small" onclick="deleteKhatam('${k.id}')">✅ آ گیا، حذف کرو</button></div>`).join("")||'<div class="card">کوئی سامان ختم نہیں، سب موجود ہے</div>'}
 async function deleteKhatam(id){if(!isAdmin)return;let k=khatamItems.find(x=>x.id==id);if(!confirm(k.name+" آ گیا ہے؟ فہرست سے حذف کر دوں؟"))return;await db.collection("khatam").doc(id).delete();alert("حذف ہو گیا")}
 async function addCustomer(){if(!isAdmin)return;if(!$("cname").value)return alert("نام لکھو");await db.collection("customers").add({name:$("cname").value,phone:$("cphone").value,area:$("carea").value,balance:0});$("cname").value=$("cphone").value=$("carea").value="";alert("گاہک شامل ہو گیا")}
-function renderCustomers(){let q=$("search").value;$("customers").innerHTML=customers.filter(c=>c.name.includes(q)||c.phone.includes(q)).map(c=>`<div class="card"><div class="row"><b>${c.name}</b><span class="bal">${rs(c.balance)}</span></div><div>${c.phone} - ${c.area||""}</div><button class="small" onclick="receive('${c.id}')">پیسے وصول کرو</button> <button class="small blue" onclick="history('${c.id}')">حساب دیکھو</button><br><button class="small blue" onclick="fixBalance('${c.id}')">✏️ بیلنس ٹھیک کرو</button> <button class="cross" onclick="deleteCustomer('${c.id}')">✕</button><div id="h-${c.id}"></div></div>`).join("")}
+function renderCustomers(){let q=$("search").value;$("customers").innerHTML=customers.filter(c=>c.name.includes(q)||c.phone.includes(q)).map(c=>`<div class="card"><div class="row"><b>${c.name}</b><span class="bal">${rs(c.balance)}</span></div><div>${c.phone} - ${c.area||""}</div><button class="small" onclick="receive('${c.id}')">پیسے وصول کرو</button> <button class="small blue" onclick="hisab('${c.id}')">حساب دیکھو</button><br><button class="small blue" onclick="fixBalance('${c.id}')">✏️ بیلنس ٹھیک کرو</button> <button class="cross" onclick="deleteCustomer('${c.id}')">✕</button><div id="h-${c.id}"></div></div>`).join("")}
 async function fixBalance(id){if(!isAdmin)return;let c=customers.find(x=>x.id==id);let a=prompt(c.name+" کا صحیح بیلنس لکھو",c.balance||0);if(a===null)return;await db.collection("customers").doc(id).update({balance:+a||0});alert("بیلنس ٹھیک ہو گیا")}
 async function deleteCustomer(id){if(!isAdmin)return;let c=customers.find(x=>x.id==id);if(!confirm(c.name+" کو حذف کر دوں؟"))return;await db.collection("customers").doc(id).delete();alert("گاہک حذف ہو گیا")}
 async function receive(id){if(!isAdmin)return;let a=+prompt("کتنے پیسے وصول ہوئے؟");if(!a)return;let m=prompt("کیسے ملے؟ نقد / ایزی پیسہ / بینک","نقد");let c=customers.find(x=>x.id==id);await db.collection("payments").add({customerId:id,amount:a,method:m,date:new Date().toISOString()});await db.collection("customers").doc(id).update({balance:(c.balance||0)-a});alert("وصول ہو گئے")}
-async function history(id){
+async function hisab(id){
 let ps=await db.collection("payments").where("customerId","==",id).get();
 let bs=await db.collection("bills").where("customerId","==",id).get();
 let all=[];
@@ -322,14 +322,14 @@ for(let x of (b.items||[])){let i=items.find(y=>y.id==x.id);if(i)await db.collec
 let c=customers.find(x=>x.id==cid);
 if(c&&b.remain)await db.collection("customers").doc(cid).update({balance:(c.balance||0)-b.remain});
 await db.collection("bills").doc(bid).delete();
-alert("بل حذف ہو گیا");setTimeout(()=>history(cid),500)}
+alert("بل حذف ہو گیا");setTimeout()=>hisab(cid),500)}
 async function deletePayment(pid,cid){if(!isAdmin)return;
 if(!confirm("یہ وصولی حذف کر دوں؟ پیسے کھاتے میں واپس جمع ہو جائیں گے"))return;
 let doc=await db.collection("payments").doc(pid).get();if(!doc.exists)return;let p=doc.data();
 let c=customers.find(x=>x.id==cid);
 if(c)await db.collection("customers").doc(cid).update({balance:(c.balance||0)+p.amount});
 await db.collection("payments").doc(pid).delete();
-alert("وصولی حذف ہو گئی");setTimeout(()=>history(cid),500)}
+alert("وصولی حذف ہو گئی");setTimeout(()=>hisab(cid),500)}
 function photoData(file){return new Promise(r=>{if(!file)return r("");let img=new Image();img.onload=()=>{let c=document.createElement("canvas");let s=Math.min(1,400/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};img.src=URL.createObjectURL(file)})}
 async function addItem(){if(!$("iname").value)return alert("سامان کا نام لکھو");let photo=await photoData($("iphoto").files[0]);await db.collection("items").add({name:$("iname").value,qty:+$("iqty").value,buy:+$("ibuy").value,sell:+$("isell").value,photo,cat:currentCat});renderForm();hideForm();alert("سامان شامل ہو گیا")}
 function line(label,val){return val?`<div>${label}: <bdi>${val}</bdi></div>`:""}
