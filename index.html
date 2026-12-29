@@ -106,7 +106,7 @@ ${breakerSub!="Protector"?`<div class="lbl">3. سنگل ہے یا ڈبل؟</div>
 <div class="lbl">${breakerSub!="Protector"?"4":"3"}. بیچنے کی قیمت</div><input id="brsell" type="number" placeholder="کتنے میں بیچیں گے">
 <div class="lbl">${breakerSub!="Protector"?"5":"4"}. وارنٹی کتنی ہے؟</div><input id="brwarranty" placeholder="جیسے 1 سال">
 <div class="lbl">${breakerSub!="Protector"?"6":"5"}. تصویر</div><input id="brphoto" type="file" accept="image/*">
-<button class="save" onclick="saveBreaker()">بریکـر شامل کرو</button>`;return}
+<button class="save" onclick="saveBreaker()">بریکـر شامل کرو</button>`;enhancePhotos();return}
 else if(currentCat=="Used"){
 if(usedSub=="UPS"){$("itemForm").innerHTML=`<h3>نیا Used UPS</h3>
 <div class="lbl">1. UPS کتنے واٹ کا ہے؟</div><input id="uwatt2" placeholder="واٹ خود لکھو، جیسے 1000 واٹ">
@@ -278,6 +278,7 @@ async function addIGBT(){if(!sel.igbtType)return alert("IGBT، MOSFET یا FET �
 let photos={front:await photoData($("pgfront").files[0]),back:await photoData($("pgback").files[0])};
 await db.collection("items").add({name:sel.igbtType+" "+$("gcompany").value+" "+$("gamp").value,cat:"IGBT",igbtType:sel.igbtType,company:$("gcompany").value,amp:$("gamp").value,cond:sel.gcond,sell:+$("gsell").value||0,photos,photo:photos.front,qty:999});
 alert(sel.igbtType+" شامل ہو گیا");renderForm();hideForm()}
+                      async function saveBreaker(){if(!$("brcompany").value)return alert("کمپنی لکھو");let photo=await photoData($("brphoto").files[0]);await db.collection("items").add({name:breakerSub+" "+$("brcompany").value+" "+$("bramp").value+"A "+$("brpole").value,cat:"Breakers",sub:breakerSub,company:$("brcompany").value,amp:$("bramp").value,pole:$("brpole").value,sell:+$("brsell").value||0,warranty:$("brwarranty").value,photo});alert("بریک شامل ہو گیا");renderForm();hideForm()}
 async function addACWire(){if(!sel.gauge)return alert("گیج چنو");if(!sel.gaugeType||!sel.awire)return alert("فل/عام گیج اور سلور/کاپر چنو");if(!$("acompany").value)return alert("کمپنی لکھو");
 let photos={wire:await photoData($("pawire").files[0]),bundle:await photoData($("pabundle").files[0])};
 await db.collection("items").add({name:"AC Wire "+sel.gauge+" "+$("acompany").value,cat:"Wire",wireType:"AC Wire",gauge:sel.gauge,gaugeType:sel.gaugeType,awire:sel.awire,company:$("acompany").value,sell:+$("asell").value||0,photos,photo:photos.wire,qty:999});
