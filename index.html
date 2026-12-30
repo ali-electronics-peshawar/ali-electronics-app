@@ -6,7 +6,7 @@ body:not(.admin) #newCustomer,body:not(.admin) #billForm{display:none!important}
 body:not(.admin) button[onclick*="deleteItem"],body:not(.admin) button[onclick*="editItem"],body:not(.admin) button[onclick*="deleteKhatam"],body:not(.admin) button[onclick*="receive("],body:not(.admin) button[onclick*="fixBalance"],body:not(.admin) button[onclick*="deleteCustomer"],body:not(.admin) button[onclick*="deleteBill"],body:not(.admin) button[onclick*="deletePayment"]{display:none!important}
 </style></head><body>
 <div id="fullPhoto" onclick="this.style.display='none'"><img id="fullImg"></div>
-<h2 id="title" onclick="tapTitle()">Ali Electronics</h2><input id="stockSearch" placeholder="🔍 اسٹاک تلاش کریں" oninput="searchStock()" style="width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box"><div id="searchResults"></div>
+<h2 id="title" onclick="tapTitle()">Ali Electronics</h2><input id="stockSearch" placeholder="🔍 ✓ اسٹاک تلاش کریں" oninput="searchStock()" style="width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box"><div id="searchResults"></div>
 <div id="home" class="folders">
 <div class="folder" onclick="show('khatam')"><span class="icon">⚠️</span>ختم شدہ سامان<br><small id="khatamCount"></small></div>
 <div class="folder" onclick="show('stock')"><span class="icon">📦</span>اسٹاک</div>
