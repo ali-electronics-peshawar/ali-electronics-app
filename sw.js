@@ -1,4 +1,4 @@
-const CACHE="ali-v4";
+const CACHE="ali-v5";
 const FILES=["./","./index.html","./manifest.json","./icon.png",
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
