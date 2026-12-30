@@ -21,6 +21,7 @@ body:not(.admin) button[onclick*="deleteItem"],body:not(.admin) button[onclick*=
 <div id="usedFolders" class="folders hide"></div>
 <div id="breakerFolders" class="folders hide"></div>
 <div id="cameraFolders" class="folders hide"></div>
+<div id="subFolders" class="folders hide"></div>
 <button id="addBtn" onclick="toggleForm()"></button>
 <div class="card hide" id="itemForm"></div><div id="items"></div></div>
 </div>
@@ -35,7 +36,7 @@ body:not(.admin) button[onclick*="deleteItem"],body:not(.admin) button[onclick*=
 <script>
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 firebase.initializeApp({apiKey:"AIzaSyA_FSAWkMaSTtpvZSdWWe_f-RYL0WYknyQ",authDomain:"ali-electronics-4e4ad.firebaseapp.com",projectId:"ali-electronics-4e4ad",storageBucket:"ali-electronics-4e4ad.firebasestorage.app",messagingSenderId:"1057796918487",appId:"1:1057796918487:web:df461ffa0807d2643cf492"});
-const auth=firebase.auth(),db=firebase.firestore();let customers=[],items=[],cart=[],lastBill="",khatamItems=[],bills=[],currentCat="",usedSub="",breakerSub="",cameraSub="",sel={},loaded=false;
+const auth=firebase.auth(),db=firebase.firestore();let customers=[],items=[],cart=[],lastBill="",khatamItems=[],bills=[],currentCat="",usedSub="",breakerSub="",cameraSub="",subType="",sel={},loaded=false;
 const ADMIN_PIN="7707240";let isAdmin=localStorage.getItem("isAdmin")=="1",taps=0,tapTimer=null;
 function applyAdmin(){document.body.classList.toggle("admin",isAdmin)}
 applyAdmin();
@@ -43,11 +44,11 @@ function tapTitle(){taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0
 if(isAdmin){if(confirm("اس موبائل سے مالک والی اجازت ختم کر دوں؟")){isAdmin=false;localStorage.removeItem("isAdmin");applyAdmin();alert("اجازت ختم ہو گئی")}return}
 let p=prompt("خفیہ PIN لکھو");if(p===null)return;
 if(p==ADMIN_PIN){isAdmin=true;localStorage.setItem("isAdmin","1");applyAdmin();alert("مالک والی اجازت مل گئی")}else alert("PIN غلط ہے")}
-const CATS=[["Camera","📷"],["Inverter","⚡"],["UPS","🔋"],["Stabilizer","📟"],["Charger","🔌"],["IGBT","🔲"],["Wire","🧵"],["Breakers","🛡️"],["LED","💡"],["Resistor","〰️"],["Used","♻️"],["Others","📦"]];
+const CATS=[["Camera","📷"],["Inverter","⚡"],["UPS","🔋"],["Stabilizer","📟"],["Charger","🔌"],["IGBT","🔲"],["ICs","🪲"],["Capacitors","🛢️"],["Wire","🧵"],["Breakers","🛡️"],["LED","💡"],["Resistor","〰️"],["Used","♻️"],["Others","📦"]];
 const USED=[["UPS","🔋"],["Inverter","⚡"],["Charger","🔌"],["Stabilizer","📟"],["Others","📦"]];
 const BREAKERS=[["AC Breaker","⚡"],["DC Breaker","🔋"],["Protector","🛡️"],["Changeover","🔀"]];
 const CAMERA=[["DVR","📼"],["Camera","📷"],["Supply","🔌"],["Cable","🧵"],["Others","📦"]];
-db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e));
+let persistReady=db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e));
 const _col=db.collection.bind(db);
 db.collection=name=>{let c=_col(name);
 let _add=c.add.bind(c);
@@ -61,19 +62,20 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 const $=id=>document.getElementById(id),rs=n=>"Rs "+Number(n||0).toLocaleString();
 $("kstaff").value=localStorage.getItem("staffName")||"";
 document.addEventListener("click",e=>{if(e.target.tagName=="IMG"&&e.target.src&&e.target.id!="fullImg"){e.stopPropagation();$("fullImg").src=e.target.src;$("fullPhoto").style.display="flex"}},true);
-if(!loaded){loaded=true;load()}
+persistReady.then(()=>{if(!loaded){loaded=true;load()}});
 auth.onAuthStateChanged(u=>{if(!u&&navigator.onLine)auth.signInAnonymously().catch(e=>console.log(e))});
 window.addEventListener("online",()=>{if(!auth.currentUser)auth.signInAnonymously().catch(e=>console.log(e))});
 let navStack=[{v:"home"}],lastBack=0;
 window.history.pushState({v:"home"},"");
 function go(state){navStack.push(state);window.history.pushState(state,"");applyNav(state)}
 function applyNav(s){
-if(s.v=="home"){currentCat="";usedSub="";breakerSub="";cameraSub="";$("folders").classList.remove("hide");$("catView").classList.add("hide");["khata","stock","bill","khatam"].forEach(x=>$(x).classList.add("hide"));$("home").classList.remove("hide")}
-else if(s.v=="show"){$("home").classList.add("hide");["khata","stock","bill","khatam"].forEach(x=>$(x).classList.toggle("hide",x!=s.id));if(s.id=="stock"){currentCat="";usedSub="";breakerSub="";cameraSub="";$("folders").classList.remove("hide");$("catView").classList.add("hide");renderFolders()}}
+if(s.v=="home"){currentCat="";usedSub="";breakerSub="";cameraSub="";subType="";$("folders").classList.remove("hide");$("catView").classList.add("hide");["khata","stock","bill","khatam"].forEach(x=>$(x).classList.add("hide"));$("home").classList.remove("hide")}
+else if(s.v=="show"){$("home").classList.add("hide");["khata","stock","bill","khatam"].forEach(x=>$(x).classList.toggle("hide",x!=s.id));if(s.id=="stock"){currentCat="";usedSub="";breakerSub="";cameraSub="";subType="";$("folders").classList.remove("hide");$("catView").classList.add("hide");renderFolders()}}
 else if(s.v=="cat"){openCatNow(s.cat)}
 else if(s.v=="used"){openUsedNow(s.sub)}
 else if(s.v=="breaker"){openBreakerNow(s.sub)}
 else if(s.v=="camera"){openCameraNow(s.sub)}
+else if(s.v=="sub"){openSubNow(s.sub)}
 window.scrollTo(0,0)}
 window.onpopstate=function(){
 if($("fullPhoto").style.display=="flex"){$("fullPhoto").style.display="none";window.history.pushState(navStack[navStack.length-1],"");return}
@@ -83,13 +85,13 @@ lastBack=Date.now();window.history.pushState({v:"home"},"");alert("ایپ بند
 function show(id){go({v:"show",id:id})}
 function goHome(){go({v:"home"})}
 function searchStock(){let q=stockSearch.value.trim().toLowerCase();if(!q){searchResults.innerHTML='';return}let r=items.filter(i=>JSON.stringify(i).toLowerCase().includes(q));searchResults.innerHTML=r.length?r.map(i=>cardFor(i)).join(''):'<p>کچھ نہیں ملا</p>'}function load(){db.collection("customers").onSnapshot(s=>{customers=s.docs.map(d=>({id:d.id,...d.data()}));renderCustomers();$("bcustomer").innerHTML='<option value="">نقد گاہک</option>'+customers.map(c=>`<option value="${c.id}">${c.name} - ${c.phone}</option>`).join("")},e=>console.log(e));
-db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderFolders();renderUsedFolders();renderBreakerFolders();renderCameraFolders();renderItems();renderItemPick();if(stockSearch.value.trim())searchStock()},e=>console.log(e));
+db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderFolders();renderUsedFolders();renderBreakerFolders();renderCameraFolders();renderSubFolders();renderItems();renderItemPick();if(stockSearch.value.trim())searchStock()},e=>console.log(e));
 db.collection("bills").onSnapshot(s=>{bills=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.date)-new Date(a.date));renderBills()},e=>console.log(e));
 db.collection("payments").onSnapshot(s=>{},e=>console.log(e));
 db.collection("khatam").onSnapshot(s=>{khatamItems=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.date)-new Date(a.date));renderKhatam()},e=>console.log(e))}
 function inCat(i,cat){return cat=="Wire"?(i.cat=="Wire"||i.cat=="DC Wire"):i.cat==cat}
 function isWire(i){return i.cat=="Wire"||i.cat=="DC Wire"||(i.cat=="Camera"&&i.cameraType=="Cable"&&(i.cableType=="CAT6"||i.cableType=="Analogue"))}
-function displayCat(){return currentCat=="Used"?"Used "+usedSub:currentCat=="Breakers"?breakerSub:currentCat=="Camera"?cameraSub:currentCat}
+function displayCat(){return currentCat=="Used"?"Used "+usedSub:currentCat=="Breakers"?breakerSub:currentCat=="Camera"?cameraSub:(currentCat=="Resistor"||currentCat=="ICs")?subType+" "+currentCat:currentCat}
 function enhancePhotos(){document.querySelectorAll('input[type=file]').forEach(inp=>{if(inp.dataset.done)return;inp.dataset.done=1;inp.style.display="none";
 let box=document.createElement("div");box.className="phbtns";
 let cam=document.createElement("button");cam.type="button";cam.innerText="📷 کیمرہ";
@@ -103,6 +105,7 @@ function renderFolders(){$("folders").innerHTML=CATS.map(c=>`<div class="folder"
 function renderUsedFolders(){$("usedFolders").innerHTML=USED.map(c=>`<div class="folder" onclick="openUsed('${c[0]}')"><span class="icon">${c[1]}</span>${c[0]}<br><small>${items.filter(i=>i.cat=="Used"&&i.usedType==c[0]).length} سامان</small></div>`).join("")}
 function renderBreakerFolders(){$("breakerFolders").innerHTML=BREAKERS.map(c=>`<div class="folder" onclick="openBreaker('${c[0]}')"><span class="icon">${c[1]}</span>${c[0]}<br><small>${items.filter(i=>i.cat=="Breakers"&&i.breakerType==c[0]).length} سامان</small></div>`).join("")}
 function renderCameraFolders(){$("cameraFolders").innerHTML=CAMERA.map(c=>`<div class="folder" onclick="openCamera('${c[0]}')"><span class="icon">${c[1]}</span>${c[0]}<br><small>${items.filter(i=>i.cat=="Camera"&&i.cameraType==c[0]).length} سامان</small></div>`).join("")}
+function renderSubFolders(){if(currentCat!="Resistor"&&currentCat!="ICs")return;let key=currentCat=="Resistor"?"resistorType":"icsType";$("subFolders").innerHTML=["SMD","DIP"].map(t=>`<div class="folder" onclick="openSub('${t}')"><span class="icon">${t=="SMD"?"🔳":"🪲"}</span>${t}<br><small>${items.filter(i=>i.cat==currentCat&&(!i[key]||i[key]==t)).length} سامان</small></div>`).join("")}
 function opts(key,a,b){return optsN(key,[a,b])}
 function opts3(key,a,b,c){return optsN(key,[a,b,c])}
 function optsN(key,arr){return `<div class="${arr.length>3?"opts6":"opts"}">`+arr.map(v=>`<button type="button" onclick="pickOpt('${key}','${v}',this)"><bdi>${v}</bdi></button>`).join("")+`</div>`}
@@ -132,12 +135,23 @@ if(currentCat=="LED"){box.innerHTML=`<h3>نئی LED</h3><div class="lbl">1. AC �
 <div class="lbl">4. قیمت کیا ہے؟</div><input id="ledsell" type="number" placeholder="کتنے میں بیچیں گے">
 <div class="lbl">5. تصویر</div><input id="ledphoto" type="file" accept="image/*">
 <button id="ledAddBtn" onclick="addLED()">LED شامل کرو</button></div>`}
-else if(currentCat=="Resistor"){box.innerHTML=`<h3>نیا Resistor</h3>
+else if(currentCat=="Resistor"){box.innerHTML=`<h3>نیا ${subType} Resistor</h3>
 <div class="lbl">1. کتنے اوہم کا ہے؟</div><input id="rohm" placeholder="اوہم خود لکھو، جیسے 100 اوہم">
 <div class="lbl">2. کتنے واٹ کا ہے؟</div>${optsN("rwatt",["1/4 Watt","1 Watt","2 Watt","3 Watt","5 Watt","10 Watt"])}
 <div class="lbl">3. دانے کے حساب سے قیمت</div><input id="rsell" type="number" placeholder="ایک دانہ کتنے میں بیچیں گے">
 <div class="lbl">4. تصویر</div><input id="rphoto" type="file" accept="image/*">
-<button onclick="addResistor()">Resistor شامل کرو</button>`}
+<button onclick="addResistor()">${subType} Resistor شامل کرو</button>`}
+else if(currentCat=="ICs"){box.innerHTML=`<h3>نئی ${subType} IC</h3>
+<div class="lbl">1. نمبر کیا ہے؟</div><input id="icnumber" placeholder="IC کا نمبر لکھو">
+<div class="lbl">2. قیمت کیا ہے؟</div><input id="icsell" type="number" placeholder="کتنے میں بیچیں گے">
+<div class="lbl">3. تصویر</div><input id="icphoto" type="file" accept="image/*">
+<button onclick="addIC()">${subType} IC شامل کرو</button>`}
+else if(currentCat=="Capacitors"){box.innerHTML=`<h3>نیا Capacitor</h3>
+<div class="lbl">1. اس کی uF کتنی ہے؟</div><input id="capuf" placeholder="جیسے 1000 uF">
+<div class="lbl">2. اس کی وولٹ کیا ہے؟</div><input id="capvolt" placeholder="جیسے 25 وولٹ">
+<div class="lbl">3. اس کی قیمت کیا ہے؟</div><input id="capsell" type="number" placeholder="کتنے میں بیچیں گے">
+<div class="lbl">4. تصویر</div><input id="capphoto" type="file" accept="image/*">
+<button onclick="addCapacitor()">Capacitor شامل کرو</button>`}
 else if(currentCat=="Camera"){renderCameraForm();return}
 else if(currentCat=="Breakers"){
 if(breakerSub=="Changeover"){box.innerHTML=`<h3>نیا Changeover</h3>
@@ -329,12 +343,15 @@ else{box.innerHTML=`<h3>نیا Others</h3>
 <div class="lbl">3. اس کی تصویر</div><input id="camophoto" type="file" accept="image/*">
 <button onclick="addCameraItem()">Others شامل کرو</button>`}
 enhancePhotos()}function openCat(cat){go({v:"cat",cat:cat})}
-function openCatNow(cat){currentCat=cat;usedSub="";breakerSub="";cameraSub="";$("folders").classList.add("hide");$("catView").classList.remove("hide");$("catTitle").innerText=cat;
+function openCatNow(cat){currentCat=cat;usedSub="";breakerSub="";cameraSub="";subType="";$("folders").classList.add("hide");$("catView").classList.remove("hide");$("catTitle").innerText=cat;
 $("usedFolders").classList.toggle("hide",cat!="Used");
 $("breakerFolders").classList.toggle("hide",cat!="Breakers");
 $("cameraFolders").classList.toggle("hide",cat!="Camera");
-if(cat=="Used"||cat=="Breakers"||cat=="Camera"){$("addBtn").classList.add("hide");$("itemForm").classList.add("hide");$("items").innerHTML="";renderUsedFolders();renderBreakerFolders();renderCameraFolders()}
+$("subFolders").classList.toggle("hide",cat!="Resistor"&&cat!="ICs");
+if(cat=="Used"||cat=="Breakers"||cat=="Camera"||cat=="Resistor"||cat=="ICs"){$("addBtn").classList.add("hide");$("itemForm").classList.add("hide");$("items").innerHTML="";renderUsedFolders();renderBreakerFolders();renderCameraFolders();renderSubFolders()}
 else{$("addBtn").classList.remove("hide");renderForm();hideForm();renderItems()}}
+function openSub(sub){go({v:"sub",sub:sub})}
+function openSubNow(sub){subType=sub;$("subFolders").classList.add("hide");$("addBtn").classList.remove("hide");$("catTitle").innerText=sub+" "+currentCat;renderForm();hideForm();renderItems()}
 function openUsed(sub){go({v:"used",sub:sub})}
 function openUsedNow(sub){currentCat="Used";usedSub=sub;$("usedFolders").classList.add("hide");$("addBtn").classList.remove("hide");$("catTitle").innerText="Used "+sub;renderForm();hideForm();renderItems()}
 function openBreaker(sub){go({v:"breaker",sub:sub})}
@@ -347,8 +364,16 @@ await db.collection("items").add({name:sel.ledType+" LED "+$("ledname").value+" 
 alert("LED شامل ہو گئی");renderForm();hideForm()}
 async function addResistor(){if(!$("rohm").value)return alert("اوہم لکھو");if(!sel.rwatt)return alert("واٹ چنو");
 let photo=await photoData($("rphoto").files[0]);
-await db.collection("items").add({name:"Resistor "+$("rohm").value+" "+sel.rwatt,cat:"Resistor",ohm:$("rohm").value,rwatt:sel.rwatt,sell:+$("rsell").value||0,photo,qty:999});
+await db.collection("items").add({name:subType+" Resistor "+$("rohm").value+" "+sel.rwatt,cat:"Resistor",resistorType:subType,ohm:$("rohm").value,rwatt:sel.rwatt,sell:+$("rsell").value||0,photo,qty:999});
 alert("Resistor شامل ہو گیا");renderForm();hideForm()}
+async function addIC(){if(!$("icnumber").value)return alert("IC کا نمبر لکھو");
+let photo=await photoData($("icphoto").files[0]);
+await db.collection("items").add({name:subType+" IC "+$("icnumber").value,cat:"ICs",icsType:subType,number:$("icnumber").value,sell:+$("icsell").value||0,photo,qty:999});
+alert("IC شامل ہو گئی");renderForm();hideForm()}
+async function addCapacitor(){if(!$("capuf").value)return alert("uF لکھو");if(!$("capvolt").value)return alert("وولٹ لکھو");
+let photo=await photoData($("capphoto").files[0]);
+await db.collection("items").add({name:"Capacitor "+$("capuf").value+" "+$("capvolt").value,cat:"Capacitors",uf:$("capuf").value,volt:$("capvolt").value,sell:+$("capsell").value||0,photo,qty:999});
+alert("Capacitor شامل ہو گیا");renderForm();hideForm()}
 async function addCameraItem(){
 if(cameraSub=="DVR"){if(!sel.dvrBrand)return alert("کمپنی چنو");if(!sel.dvrChannel)return alert("چینل چنو");if(!sel.dvrMp)return alert("میگا پکسل چنو");if(!sel.dvrAudio)return alert("آڈیو کی سہولت چنو");
 let photo=await photoData($("dvrphoto").files[0]);
@@ -461,7 +486,9 @@ function priceLabel(i){return isWire(i)?"فی گز قیمت":i.cat=="Resistor"?"
 function simpleCard(i,extra){return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row">${i.photo?`<img src="${i.photo}">`:""}<b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>${priceLabel(i)}: <b>${rs(i.sell)}</b>${i.warranty?` | وارنٹی: <bdi>${i.warranty}</bdi>`:""}</div></div>
 <div class="detail" id="d-${i.id}">${extra}<div>${priceLabel(i)}: ${rs(i.sell)}</div>${line("وارنٹی",i.warranty)}${i.photo?`<img class="bigimg" src="${i.photo}">`:""}<div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
 function ledCard(i){return simpleCard(i,line("AC/DC",i.ledType)+line("LED کا نام",i.ledName)+line("واٹ",i.watt))}
-function resistorCard(i){return simpleCard(i,line("اوہم",i.ohm)+line("واٹ",i.rwatt))}
+function resistorCard(i){return simpleCard(i,line("قسم",i.resistorType)+line("اوہم",i.ohm)+line("واٹ",i.rwatt))}
+function icCard(i){return simpleCard(i,line("قسم",i.icsType)+line("نمبر",i.number))}
+function capCard(i){return simpleCard(i,line("uF",i.uf)+line("وولٹ",i.volt))}
 function cameraCard(i){let extra="";
 if(i.cameraType=="DVR")extra=line("کمپنی",i.brand)+line("چینل",i.channel)+line("میگا پکسل",i.mp)+line("آڈیو کی سہولت",i.audio);
 else if(i.cameraType=="Camera")extra=line("Camera",i.brand)+line("نمبر",i.number)+line("میگا پکسل",i.mp)+line("آڈیو کی سہولت",i.audio)+line("نائٹ کلر",i.night);
@@ -495,13 +522,17 @@ return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div cla
 <div class="detail" id="d-${i.id}">${line("mm",i.mm)}${line("کمپنی",i.company)}${line("سنگل/ڈبل",i.dtype)}${line("کاپر/سلور",i.dwire)}<div>فی گز قیمت: ${rs(i.sell)}</div><div class="photos">${ph}</div><div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
 function genCard(i){return `<div class="card"><div class="head" onclick="toggle('${i.id}')"><div class="row">${i.photo?`<img src="${i.photo}">`:""}<b><bdi>${i.name}</bdi></b><span class="arrow">▼</span></div><div>فروخت: <b>${rs(i.sell)}</b> | موجود: ${i.qty}</div></div>
 <div class="detail" id="d-${i.id}">${line("موجود",i.qty)}<div>خرید: ${rs(i.buy)}</div><div>فروخت: ${rs(i.sell)}</div>${i.photo?`<img class="bigimg" src="${i.photo}">`:""}<div class="row"><button class="small red" onclick="deleteItem('${i.id}')">Delete</button><button class="pencil" onclick="editItem('${i.id}')">✏️</button></div></div></div>`}
-function cardFor(i){return i.cat=="Camera"?cameraCard(i):i.cat=="LED"?ledCard(i):i.cat=="Resistor"?resistorCard(i):i.cat=="Used"?usedCard(i):i.cat=="Breakers"?breakerCard(i):i.cat=="Inverter"?invCard(i):i.cat=="UPS"?upsCard(i):i.cat=="Stabilizer"?stabCard(i):i.cat=="Charger"?chargerCard(i):i.cat=="IGBT"?igbtCard(i):i.cat=="Others"?othersCard(i):isWire(i)?(i.wireType=="AC Wire"?acCard(i):dcCard(i)):genCard(i)}
-function renderItems(){if((currentCat=="Used"&&!usedSub)||(currentCat=="Breakers"&&!breakerSub)||(currentCat=="Camera"&&!cameraSub))return;
-$("items").innerHTML=items.filter(i=>currentCat=="Used"?(i.cat=="Used"&&i.usedType==usedSub):currentCat=="Breakers"?(i.cat=="Breakers"&&i.breakerType==breakerSub):currentCat=="Camera"?(i.cat=="Camera"&&i.cameraType==cameraSub):inCat(i,currentCat)).map(i=>cardFor(i)).join("")||'<div class="card">اس فولڈر میں ابھی کوئی سامان نہیں</div>'}async function editItem(id){if(!isAdmin)return;let i=items.find(x=>x.id==id);
+function cardFor(i){return i.cat=="Camera"?cameraCard(i):i.cat=="LED"?ledCard(i):i.cat=="Resistor"?resistorCard(i):i.cat=="ICs"?icCard(i):i.cat=="Capacitors"?capCard(i):i.cat=="Used"?usedCard(i):i.cat=="Breakers"?breakerCard(i):i.cat=="Inverter"?invCard(i):i.cat=="UPS"?upsCard(i):i.cat=="Stabilizer"?stabCard(i):i.cat=="Charger"?chargerCard(i):i.cat=="IGBT"?igbtCard(i):i.cat=="Others"?othersCard(i):isWire(i)?(i.wireType=="AC Wire"?acCard(i):dcCard(i)):genCard(i)}
+function renderItems(){if((currentCat=="Used"&&!usedSub)||(currentCat=="Breakers"&&!breakerSub)||(currentCat=="Camera"&&!cameraSub)||((currentCat=="Resistor"||currentCat=="ICs")&&!subType))return;
+$("items").innerHTML=items.filter(i=>currentCat=="Used"?(i.cat=="Used"&&i.usedType==usedSub):currentCat=="Breakers"?(i.cat=="Breakers"&&i.breakerType==breakerSub):currentCat=="Camera"?(i.cat=="Camera"&&i.cameraType==cameraSub):currentCat=="Resistor"?(i.cat=="Resistor"&&(!i.resistorType||i.resistorType==subType)):currentCat=="ICs"?(i.cat=="ICs"&&(!i.icsType||i.icsType==subType)):inCat(i,currentCat)).map(i=>cardFor(i)).join("")||'<div class="card">اس فولڈر میں ابھی کوئی سامان نہیں</div>'}async function editItem(id){if(!isAdmin)return;let i=items.find(x=>x.id==id);
 if(i.cat=="LED"){let ledType=prompt("AC یا DC؟",i.ledType||"");if(ledType===null)return;let ledName=prompt("LED کا نام کیا ہے؟",i.ledName||"");if(ledName===null)return;let watt=prompt("کتنی واٹ کی ہے؟",i.watt||"");if(watt===null)return;let sell=prompt("قیمت کیا ہے؟",i.sell);if(sell===null)return;
 await db.collection("items").doc(id).update({name:ledType+" LED "+ledName+" "+watt,ledType,ledName,watt,sell:+sell||0});alert("ٹھیک ہو گیا");return}
-if(i.cat=="Resistor"){let ohm=prompt("کتنے اوہم کا ہے؟",i.ohm||"");if(ohm===null)return;let rwatt=prompt("کتنے واٹ کا ہے؟ 1/4 Watt / 1 Watt / 2 Watt / 3 Watt / 5 Watt / 10 Watt",i.rwatt||"");if(rwatt===null)return;let sell=prompt("دانے کے حساب سے قیمت",i.sell);if(sell===null)return;
-await db.collection("items").doc(id).update({name:"Resistor "+ohm+" "+rwatt,ohm,rwatt,sell:+sell||0});alert("ٹھیک ہو گیا");return}
+if(i.cat=="Resistor"){let resistorType=prompt("SMD یا DIP؟",i.resistorType||"");if(resistorType===null)return;let ohm=prompt("کتنے اوہم کا ہے؟",i.ohm||"");if(ohm===null)return;let rwatt=prompt("کتنے واٹ کا ہے؟ 1/4 Watt / 1 Watt / 2 Watt / 3 Watt / 5 Watt / 10 Watt",i.rwatt||"");if(rwatt===null)return;let sell=prompt("دانے کے حساب سے قیمت",i.sell);if(sell===null)return;
+await db.collection("items").doc(id).update({name:resistorType+" Resistor "+ohm+" "+rwatt,resistorType,ohm,rwatt,sell:+sell||0});alert("ٹھیک ہو گیا");return}
+if(i.cat=="ICs"){let icsType=prompt("SMD یا DIP؟",i.icsType||"");if(icsType===null)return;let number=prompt("نمبر کیا ہے؟",i.number||"");if(number===null)return;let sell=prompt("قیمت کیا ہے؟",i.sell);if(sell===null)return;
+await db.collection("items").doc(id).update({name:icsType+" IC "+number,icsType,number,sell:+sell||0});alert("ٹھیک ہو گیا");return}
+if(i.cat=="Capacitors"){let uf=prompt("اس کی uF کتنی ہے؟",i.uf||"");if(uf===null)return;let volt=prompt("اس کی وولٹ کیا ہے؟",i.volt||"");if(volt===null)return;let sell=prompt("اس کی قیمت کیا ہے؟",i.sell);if(sell===null)return;
+await db.collection("items").doc(id).update({name:"Capacitor "+uf+" "+volt,uf,volt,sell:+sell||0});alert("ٹھیک ہو گیا");return}
 if(i.cat=="Camera"){
 if(i.cameraType=="DVR"){let brand=prompt("کمپنی؟ Dahua / Hikvision / UNV / NVR",i.brand||"");if(brand===null)return;let channel=prompt("چینل؟ 4 چینل / 8 چینل / 16 چینل",i.channel||"");if(channel===null)return;let mp=prompt("میگا پکسل؟ 2 / 5 / 10 میگا پکسل",i.mp||"");if(mp===null)return;let audio=prompt("آڈیو کی سہولت؟ ہاں / نہیں",i.audio||"");if(audio===null)return;let sell=prompt("قیمت",i.sell);if(sell===null)return;
 await db.collection("items").doc(id).update({name:"DVR "+brand+" "+channel+" "+mp,brand,channel,mp,audio,sell:+sell||0});alert("ٹھیک ہو گیا");return}
