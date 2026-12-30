@@ -48,11 +48,22 @@ const USED=[["UPS","🔋"],["Inverter","⚡"],["Charger","🔌"],["Stabilizer","
 const BREAKERS=[["AC Breaker","⚡"],["DC Breaker","🔋"],["Protector","🛡️"],["Changeover","🔀"]];
 const CAMERA=[["DVR","📼"],["Camera","📷"],["Supply","🔌"],["Cable","🧵"],["Others","📦"]];
 db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e));
+const _col=db.collection.bind(db);
+db.collection=name=>{let c=_col(name);
+let _add=c.add.bind(c);
+c.add=d=>{_add(d).catch(e=>console.log(e));return Promise.resolve({id:"offline"})};
+let _doc=c.doc.bind(c);
+c.doc=id=>{let d=_doc(id);
+["update","delete","set"].forEach(m=>{let o=d[m].bind(d);d[m]=(...a)=>{o(...a).catch(e=>console.log(e));return Promise.resolve()}});
+return d};
+return c};
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 const $=id=>document.getElementById(id),rs=n=>"Rs "+Number(n||0).toLocaleString();
 $("kstaff").value=localStorage.getItem("staffName")||"";
 document.addEventListener("click",e=>{if(e.target.tagName=="IMG"&&e.target.src&&e.target.id!="fullImg"){e.stopPropagation();$("fullImg").src=e.target.src;$("fullPhoto").style.display="flex"}},true);
-auth.onAuthStateChanged(u=>{if(u){if(!loaded){loaded=true;load()}}else auth.signInAnonymously().catch(e=>alert("ڈیٹا نہیں کھل رہا۔ Firebase میں Anonymous لاگ اِن آن کرنا ہوگا"))});
+if(!loaded){loaded=true;load()}
+auth.onAuthStateChanged(u=>{if(!u&&navigator.onLine)auth.signInAnonymously().catch(e=>console.log(e))});
+window.addEventListener("online",()=>{if(!auth.currentUser)auth.signInAnonymously().catch(e=>console.log(e))});
 let navStack=[{v:"home"}],lastBack=0;
 window.history.pushState({v:"home"},"");
 function go(state){navStack.push(state);window.history.pushState(state,"");applyNav(state)}
@@ -71,10 +82,11 @@ if(Date.now()-lastBack<2000){window.history.back();return}
 lastBack=Date.now();window.history.pushState({v:"home"},"");alert("ایپ بند کرنے کے لیے دوبارہ بیک دباؤ")};
 function show(id){go({v:"show",id:id})}
 function goHome(){go({v:"home"})}
-function searchStock(){let q=stockSearch.value.trim().toLowerCase();if(!q){searchResults.innerHTML='';return}let r=items.filter(i=>JSON.stringify(i).toLowerCase().includes(q));searchResults.innerHTML=r.length?r.map(i=>cardFor(i)).join(''):'<p>کچھ نہیں ملا</p>'}function load(){db.collection("customers").onSnapshot(s=>{customers=s.docs.map(d=>({id:d.id,...d.data()}));renderCustomers();$("bcustomer").innerHTML='<option value="">نقد گاہک</option>'+customers.map(c=>`<option value="${c.id}">${c.name} - ${c.phone}</option>`).join("")});
-db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderFolders();renderUsedFolders();renderBreakerFolders();renderCameraFolders();renderItems();renderItemPick();if(stockSearch.value.trim())searchStock()});
-db.collection("bills").onSnapshot(s=>{bills=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.date)-new Date(a.date));renderBills()});
-db.collection("khatam").onSnapshot(s=>{khatamItems=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.date)-new Date(a.date));renderKhatam()})}
+function searchStock(){let q=stockSearch.value.trim().toLowerCase();if(!q){searchResults.innerHTML='';return}let r=items.filter(i=>JSON.stringify(i).toLowerCase().includes(q));searchResults.innerHTML=r.length?r.map(i=>cardFor(i)).join(''):'<p>کچھ نہیں ملا</p>'}function load(){db.collection("customers").onSnapshot(s=>{customers=s.docs.map(d=>({id:d.id,...d.data()}));renderCustomers();$("bcustomer").innerHTML='<option value="">نقد گاہک</option>'+customers.map(c=>`<option value="${c.id}">${c.name} - ${c.phone}</option>`).join("")},e=>console.log(e));
+db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderFolders();renderUsedFolders();renderBreakerFolders();renderCameraFolders();renderItems();renderItemPick();if(stockSearch.value.trim())searchStock()},e=>console.log(e));
+db.collection("bills").onSnapshot(s=>{bills=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.date)-new Date(a.date));renderBills()},e=>console.log(e));
+db.collection("payments").onSnapshot(s=>{},e=>console.log(e));
+db.collection("khatam").onSnapshot(s=>{khatamItems=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.date)-new Date(a.date));renderKhatam()},e=>console.log(e))}
 function inCat(i,cat){return cat=="Wire"?(i.cat=="Wire"||i.cat=="DC Wire"):i.cat==cat}
 function isWire(i){return i.cat=="Wire"||i.cat=="DC Wire"||(i.cat=="Camera"&&i.cameraType=="Cable"&&(i.cableType=="CAT6"||i.cableType=="Analogue"))}
 function displayCat(){return currentCat=="Used"?"Used "+usedSub:currentCat=="Breakers"?breakerSub:currentCat=="Camera"?cameraSub:currentCat}
@@ -418,8 +430,8 @@ async function fixBalance(id){if(!isAdmin)return;let c=customers.find(x=>x.id==i
 async function deleteCustomer(id){if(!isAdmin)return;let c=customers.find(x=>x.id==id);if(!confirm(c.name+" کو حذف کر دوں؟"))return;await db.collection("customers").doc(id).delete();alert("گاہک حذف ہو گیا")}
 async function receive(id){if(!isAdmin)return;let a=+prompt("کتنے پیسے وصول ہوئے؟");if(!a)return;let m=prompt("کیسے ملے؟ نقد / ایزی پیسہ / بینک","نقد");let c=customers.find(x=>x.id==id);await db.collection("payments").add({customerId:id,amount:a,method:m,date:new Date().toISOString()});await db.collection("customers").doc(id).update({balance:(c.balance||0)-a});alert("وصول ہو گئے")}
 async function hisab(id){
-let ps=await db.collection("payments").where("customerId","==",id).get();
-let bs=await db.collection("bills").where("customerId","==",id).get();
+let ps,bs;
+try{ps=await db.collection("payments").where("customerId","==",id).get({source:"cache"});bs=await db.collection("bills").where("customerId","==",id).get({source:"cache"})}catch(e){ps=await db.collection("payments").where("customerId","==",id).get();bs=await db.collection("bills").where("customerId","==",id).get()}
 let all=[];
 ps.docs.forEach(d=>{let p=d.data();all.push({date:p.date,html:`<div class="hist"><div class="row"><span>💰 <b>وصولی</b> - ${new Date(p.date).toLocaleDateString()}</span><button class="cross" onclick="deletePayment('${d.id}','${id}')">✕</button></div>${rs(p.amount)} - ${p.method}</div>`})});
 bs.docs.forEach(d=>{let b=d.data();let lines=(b.items||[]).map(x=>`${x.name} x ${x.qty} = ${rs(x.price*x.qty)}`).join("<br>");
@@ -428,7 +440,7 @@ all.sort((a,b)=>new Date(b.date)-new Date(a.date));
 $("h-"+id).innerHTML=all.map(x=>x.html).join("")||"کوئی حساب نہیں"}
 async function deleteBill(bid,cid){if(!isAdmin)return;
 if(!confirm("یہ بل حذف کر دوں؟ کھاتے اور اسٹاک سے بھی واپس ہو جائے گا"))return;
-let doc=await db.collection("bills").doc(bid).get();if(!doc.exists)return;let b=doc.data();
+let b=bills.find(x=>x.id==bid);if(!b)return;
 for(let x of (b.items||[])){let i=items.find(y=>y.id==x.id);if(i)await db.collection("items").doc(x.id).update({qty:(i.qty||0)+x.qty})}
 let c=customers.find(x=>x.id==cid);
 if(c&&b.remain)await db.collection("customers").doc(cid).update({balance:(c.balance||0)-b.remain});
@@ -436,7 +448,8 @@ await db.collection("bills").doc(bid).delete();
 alert("بل حذف ہو گیا");setTimeout(()=>hisab(cid),500)}
 async function deletePayment(pid,cid){if(!isAdmin)return;
 if(!confirm("یہ وصولی حذف کر دوں؟ پیسے کھاتے میں واپس جمع ہو جائیں گے"))return;
-let doc=await db.collection("payments").doc(pid).get();if(!doc.exists)return;let p=doc.data();
+let doc;try{doc=await db.collection("payments").doc(pid).get({source:"cache"})}catch(e){doc=await db.collection("payments").doc(pid).get()}
+if(!doc.exists)return;let p=doc.data();
 let c=customers.find(x=>x.id==cid);
 if(c)await db.collection("customers").doc(cid).update({balance:(c.balance||0)+p.amount});
 await db.collection("payments").doc(pid).delete();
