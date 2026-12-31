@@ -52,7 +52,7 @@ let persistReady=db.enablePersistence({synchronizeTabs:true}).catch(e=>console.l
 const _col=db.collection.bind(db);
 db.collection=name=>{let c=_col(name);
 let _add=c.add.bind(c);
-c.add=d=>{_add(d).catch(e=>console.log(e));return Promise.resolve({id:"offline"})};
+c.add=d=>{let r=c.doc();r.set(d);return Promise.resolve(r)};
 let _doc=c.doc.bind(c);
 c.doc=id=>{let d=_doc(id);
 ["update","delete","set"].forEach(m=>{let o=d[m].bind(d);d[m]=(...a)=>{o(...a).catch(e=>console.log(e));return Promise.resolve()}});
