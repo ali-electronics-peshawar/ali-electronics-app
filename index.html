@@ -66,9 +66,9 @@ persistReady.then(()=>{if(!loaded){loaded=true;load()}});
 auth.onAuthStateChanged(u=>{if(!u&&navigator.onLine)auth.signInAnonymously().catch(e=>console.log(e))});
 window.addEventListener("online",()=>{if(!auth.currentUser)auth.signInAnonymously().catch(e=>console.log(e))});
 let navStack=[{v:"home"}],lastBack=0;
-window.history.pushState({v:"home"},"");
-function go(state){navStack.push(state);window.history.pushState(state,"");applyNav(state)}
-function applyNav(s){
+try{let sv=JSON.parse(localStorage.getItem("navSave")||"null");if(sv&&sv.v&&sv.v!="home"){navStack=[{v:"home"},sv];window.history.pushState(sv,"","");setTimeout(()=>applyNav(sv),100)}else window.history.pushState({v:"home"},"","")}catch(e){window.history.pushState({v:"home"},"","")}
+  function go(state){navStack.push(state);window.history.pushState(state,"");applyNav(state)}
+function applyNav(s){try{localStorage.setItem("navSave",JSON.stringify(s))}catch(e){}
 if(s.v=="home"){currentCat="";usedSub="";breakerSub="";cameraSub="";subType="";$("folders").classList.remove("hide");$("catView").classList.add("hide");["khata","stock","bill","khatam"].forEach(x=>$(x).classList.add("hide"));$("home").classList.remove("hide")}
 else if(s.v=="show"){$("home").classList.add("hide");["khata","stock","bill","khatam"].forEach(x=>$(x).classList.toggle("hide",x!=s.id));if(s.id=="stock"){currentCat="";usedSub="";breakerSub="";cameraSub="";subType="";$("folders").classList.remove("hide");$("catView").classList.add("hide");renderFolders()}}
 else if(s.v=="cat"){openCatNow(s.cat)}
